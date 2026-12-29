@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Forest Treasure — v12</title>
+  <title>IELTS Forest Treasure — v13</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -73,7 +73,8 @@
       background: var(--leaf); color: #fff; font-family: 'Fredoka', sans-serif;
       cursor: pointer; box-shadow: 0 3px 0 #1b5e20;
     }
-    button:active { transform: translateY(2px); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    button:active:not(:disabled) { transform: translateY(2px); }
     .btn-gold { background: var(--gold); color: #451a03; box-shadow: 0 3px 0 #b45309; }
     .btn-wood { background: var(--wood); box-shadow: 0 3px 0 #4e2d12; }
     .btn-soft { background: #e8f5e9; color: #1b5e20; box-shadow: 0 3px 0 #c3e0c0; }
@@ -157,7 +158,7 @@
 <body>
   <header>
     <h1>IELTS Forest Treasure</h1>
-    <p>Chuỗi ngày tưới hoa Vocab • T-Rex Thử Thách • Speaking Lab (Live Sub)</p>
+    <p>Chuỗi ngày tưới hoa Vocab • T-Rex Thử Thách • Speaking Lab (IELTS Strict)</p>
   </header>
 
   <div class="wrap">
@@ -179,12 +180,12 @@
                 <span class="badge water" id="flower-water-badge">💧 1 giọt nước</span>
               </div>
               <div class="muted" id="flower-stage-desc" style="margin-top:2px;">
-                Mỗi ngày vào Vocab tự nhận nước tưới cho bông hoa lớn dần.
+                Mỗi ngày chỉ điểm danh tưới nước 1 lần để bông hoa lớn dần.
               </div>
-              <div class="water-bar"><div class="water-fill" id="flower-bar" style="width:14%;"></div></div>
+              <div class="water-bar"><div class="water-fill" id="flower-bar" style="width:10%;"></div></div>
             </div>
           </div>
-          <button type="button" class="btn-soft btn-sm" id="btn-water-flower">+1 Tưới thêm (test ngày)</button>
+          <button type="button" class="btn-soft btn-sm" id="btn-checkin-flower">Điểm danh hôm nay</button>
         </div>
 
         <div class="reminder-box">
@@ -294,9 +295,9 @@
       </div>
 
       <div class="card" id="sp-report" style="display:none;">
-        <h3>Bảng điểm IELTS Speaking (Examiner Strict)</h3>
+        <h3>Bảng điểm IELTS Speaking (Strict Rubric)</h3>
         <div style="font-family:'Fredoka',sans-serif; font-size:1.5rem; color:#1b4332; margin-bottom:10px;">
-          Overall Band: <span id="sp-overall">6.0</span>
+          Overall Band: <span id="sp-overall">5.0</span>
         </div>
         <div class="score-grid" id="sp-criteria"></div>
         <div class="transcript-box" id="sp-transcript"></div>
@@ -355,13 +356,14 @@
       { id: 106, eng: 'pragmatic', pos: 'adj', ipa: '/præɡˈmæt.ɪk/', vi: 'thực tế, thực dụng', reps: 0, next: Date.now() }
     ];
 
-    let db = JSON.parse(localStorage.getItem('forest_v12_vocab') || 'null');
+    let db = JSON.parse(localStorage.getItem('forest_v13_vocab') || 'null');
     if (!db) db = { [TODAY]: [...STARTER_WORDS] };
     if (!db[TODAY]) db[TODAY] = [];
 
-    let streakData = JSON.parse(localStorage.getItem('forest_v12_streak') || 'null');
+    // Chuỗi ngày học & nước tưới hoa: mỗi ngày chỉ được điểm danh 1 lần
+    let streakData = JSON.parse(localStorage.getItem('forest_v13_streak') || 'null');
     if (!streakData) {
-      streakData = { days: 1, waters: 1, lastCheckIn: TODAY };
+      streakData = { days: 1, waters: 1, lastCheckIn: TODAY, wateredToday: true };
     } else if (streakData.lastCheckIn !== TODAY) {
       const prev = new Date(streakData.lastCheckIn + 'T00:00:00');
       const nowD = new Date(TODAY + 'T00:00:00');
@@ -369,11 +371,12 @@
       streakData.days = diffDays === 1 ? streakData.days + 1 : 1;
       streakData.waters += 1;
       streakData.lastCheckIn = TODAY;
-      localStorage.setItem('forest_v12_streak', JSON.stringify(streakData));
+      streakData.wateredToday = true;
+      localStorage.setItem('forest_v13_streak', JSON.stringify(streakData));
     }
 
-    let rewards = JSON.parse(localStorage.getItem('forest_v12_rewards') || '[]');
-    let spHistory = JSON.parse(localStorage.getItem('forest_v12_sp_history') || '[]');
+    let rewards = JSON.parse(localStorage.getItem('forest_v13_rewards') || '[]');
+    let spHistory = JSON.parse(localStorage.getItem('forest_v13_sp_history') || '[]');
     let currentDay = TODAY;
     let dinoReviewOnly = false;
     let filterRetryOnly = false;
@@ -387,17 +390,17 @@
       { name: 'Trái Tim Pha Lê Rừng', rarity: 'Mythic', perk: 'Hào quang bứt phá Band 7.5+' }
     ];
 
-    function saveDB() { localStorage.setItem('forest_v12_vocab', JSON.stringify(db)); }
-    function saveStreak() { localStorage.setItem('forest_v12_streak', JSON.stringify(streakData)); }
-    function saveRewards() { localStorage.setItem('forest_v12_rewards', JSON.stringify(rewards)); }
-    function saveSpHistory() { localStorage.setItem('forest_v12_sp_history', JSON.stringify(spHistory)); }
+    function saveDB() { localStorage.setItem('forest_v13_vocab', JSON.stringify(db)); }
+    function saveStreak() { localStorage.setItem('forest_v13_streak', JSON.stringify(streakData)); }
+    function saveRewards() { localStorage.setItem('forest_v13_rewards', JSON.stringify(rewards)); }
+    function saveSpHistory() { localStorage.setItem('forest_v13_sp_history', JSON.stringify(spHistory)); }
 
     function getFlowerStage(waters) {
       if (waters >= 10) return { icon: '🌻✨', name: 'Hoa kho báu tỏa sáng', desc: 'Bông hoa đã nở rực rỡ nhất! Tiếp tục giữ chuỗi mỗi ngày.' };
       if (waters >= 7) return { icon: '🌷', name: 'Bông hoa rực rỡ', desc: 'Cánh hoa đã xòe rộng, thêm 3 giọt nước nữa thành Hoa kho báu.' };
       if (waters >= 4) return { icon: '🌹', name: 'Nụ hé nở', desc: 'Nụ hoa bắt đầu hé màu, thêm 3 giọt nước nữa sẽ nở rực rỡ.' };
-      if (waters >= 2) return { icon: '🌿', name: 'Mầm hoa', desc: 'Mầm xanh đã vươn lên, tưới thêm để hé nụ.' };
-      return { icon: '🌱', name: 'Nụ nhỏ', desc: 'Mỗi ngày vào Vocab tự nhận nước tưới cho bông hoa lớn dần.' };
+      if (waters >= 2) return { icon: '🌿', name: 'Mầm hoa', desc: 'Mầm xanh đã vươn lên, mỗi ngày điểm danh 1 lần để tưới tiếp.' };
+      return { icon: '🌱', name: 'Nụ nhỏ', desc: 'Mỗi ngày chỉ điểm danh tưới nước 1 lần để bông hoa lớn dần.' };
     }
 
     function renderFlowerStreak() {
@@ -408,11 +411,18 @@
       document.getElementById('flower-water-badge').textContent = `💧 ${streakData.waters} giọt nước`;
       document.getElementById('flower-stage-desc').textContent = st.desc;
       document.getElementById('flower-bar').style.width = `${pct}%`;
+
+      const btn = document.getElementById('btn-checkin-flower');
+      const doneToday = streakData.lastCheckIn === TODAY && streakData.wateredToday;
+      btn.disabled = doneToday;
+      btn.textContent = doneToday ? 'Đã điểm danh hôm nay' : 'Điểm danh hôm nay (+1 nước)';
     }
 
-    document.getElementById('btn-water-flower').addEventListener('click', () => {
+    document.getElementById('btn-checkin-flower').addEventListener('click', () => {
+      if (streakData.lastCheckIn === TODAY && streakData.wateredToday) return;
+      streakData.lastCheckIn = TODAY;
+      streakData.wateredToday = true;
       streakData.waters += 1;
-      streakData.days += 1;
       saveStreak();
       renderFlowerStreak();
     });
@@ -655,7 +665,6 @@
         if (btn.dataset.ans === 'true') {
           dinoState.score += 10; clearedInRun += 1;
           dinoState.speed = Math.min(10.4, dinoState.speed + 0.35);
-          streakData.waters += 1; saveStreak();
           markWordReviewedInDB(target); updateDinoHud();
           if (clearedInRun >= REWARD_GOAL) { claimReward(); return; }
         } else {
@@ -725,7 +734,7 @@
       }
     });
 
-    // Speaking Lab + Live Subtitles + Recording + Strict IF
+    // Speaking Lab + Live Subtitles + Strict IELTS Band Rounding
     let rec = null, chunks = [], isRec = false, hasAudio = false;
     let recognition = null, finalTranscript = '';
 
@@ -754,18 +763,13 @@
       };
       recognition.onerror = () => {};
       recognition.onend = () => {
-        if (isRec) {
-          try { recognition.start(); } catch {}
-        }
+        if (isRec) { try { recognition.start(); } catch {} }
       };
       try { recognition.start(); } catch {}
     }
 
     function stopLiveSubtitles() {
-      if (recognition) {
-        try { recognition.stop(); } catch {}
-        recognition = null;
-      }
+      if (recognition) { try { recognition.stop(); } catch {} recognition = null; }
       document.getElementById('live-interim').textContent = '';
     }
 
@@ -790,8 +794,7 @@
           document.getElementById('rec-status').textContent = 'Đang ghi âm + chạy sub tiếng Anh...';
         } catch { alert('Không truy cập được micro.'); }
       } else {
-        isRec = false;
-        rec.stop();
+        isRec = false; rec.stop();
         btn.textContent = 'Bắt đầu ghi âm + Live Sub'; btn.classList.remove('btn-bad');
       }
     });
@@ -816,9 +819,10 @@
       document.getElementById('rec-status').textContent = 'Chưa ghi âm';
     });
 
-    function roundBand(v) {
-      const f = Math.floor(v), d = v - f;
-      return d < 0.25 ? f : d < 0.75 ? f + 0.5 : f + 1;
+    // Làm tròn IELTS chuẩn (0.25 -> 0.5, 0.75 -> 1.0; dùng Math.floor để không bơm điểm)
+    function ieltsRound(v) {
+      const f = Math.floor(v * 2) / 2;
+      return Math.max(3.5, Math.min(8.5, f));
     }
 
     function renderSpHistory() {
@@ -885,52 +889,70 @@
       if (!q && !hasAudio && !txt) return alert('Hãy đặt câu hỏi hoặc ghi âm/nhập câu trả lời trước khi gửi nhé!');
 
       const words = txt ? txt.split(/\s+/).filter(Boolean) : [];
-      const wc = words.length, lower = txt.toLowerCase();
-      const uniqueRatio = wc ? new Set(words.map(w => w.toLowerCase().replace(/[^a-z']/g, ''))).size / wc : 0;
-      const fillers = (lower.match(/\b(um+|uh+|er+|like|you know|basically)\b/g) || []).length;
-      const connectors = (lower.match(/\b(however|therefore|although|moreover|consequently|furthermore|because|whereas)\b/g) || []).length;
-      const basicSlop = (lower.match(/\b(good|bad|nice|thing|things|very)\b/g) || []).length;
+      const wc = words.length;
+      const lower = txt.toLowerCase();
+      const cleanWords = words.map(w => w.toLowerCase().replace(/[^a-z']/g, '')).filter(Boolean);
+      const uniqueRatio = cleanWords.length ? new Set(cleanWords).size / cleanWords.length : 0;
+
+      const fillers = (lower.match(/\b(um+|uh+|er+|like|you know|basically|sort of|kind of)\b/g) || []).length;
+      const connectors = (lower.match(/\b(however|therefore|although|moreover|consequently|furthermore|whereas|on the other hand)\b/g) || []).length;
+      const basicSlop = (lower.match(/\b(good|bad|nice|thing|things|very|a lot)\b/g) || []).length;
       const complexClauses = (lower.match(/\b(which|who|whom|whose|although|even though|if|when|while)\b/g) || []).length;
 
       const strictRules = [
-        [/\byesterday\b.*\b(go|eat|see|meet|have|make|do|buy)\b/i, 'Sai thì sau "yesterday".'],
-        [/\b(he|she|it)\s+(go|like|have|do|make|want|need|play)\b/i, 'Thiếu chia động từ số ít.'],
+        [/\byesterday\b.*\b(go|eat|see|meet|have|make|do|buy)\b/i, 'Sai thì quá khứ sau "yesterday".'],
+        [/\b(he|she|it)\s+(go|like|have|do|make|want|need|play)\b/i, 'Thiếu chia động từ số ít (S-V agreement).'],
         [/\bpeople\s+is\b/i, '"people" số nhiều → "people are".'],
         [/\bi\s+am\s+agree\b/i, 'Dư "am" → "I agree".'],
-        [/\bmore\s+(better|easier|worse|faster)\b/i, 'So sánh kép không chuẩn.']
+        [/\bmore\s+(better|easier|worse|faster)\b/i, 'So sánh kép không chuẩn.'],
+        [/\b(in|at|on)\s+the\s+(morning|afternoon|evening)\s+i\s+(go|eat|see)\b/i, 'Viết hoa đại từ "I" & kiểm tra thì.']
       ];
       const grammarHits = strictRules.filter(([r]) => r.test(txt)).map(([, m]) => m);
 
-      let fc = 5.0;
-      if (wc === 0) fc = hasAudio ? 4.5 : 4.0;
+      // FC (Fluency & Coherence) - gắt
+      let fc = 4.5;
+      if (wc === 0) fc = hasAudio ? 4.0 : 3.5;
       else {
-        fc += wc >= 55 ? 1.5 : wc >= 35 ? 1.0 : wc < 20 ? -1.0 : 0;
-        fc += Math.min(1.0, connectors * 0.35) - Math.min(1.5, fillers * 0.25);
+        if (wc >= 75) fc += 2.0;
+        else if (wc >= 50) fc += 1.25;
+        else if (wc >= 30) fc += 0.5;
+        else fc -= 0.75;
+        fc += Math.min(1.0, connectors * 0.4);
+        fc -= Math.min(2.0, fillers * 0.45);
       }
-      fc = Math.max(4.0, Math.min(8.5, roundBand(fc)));
+      fc = ieltsRound(fc);
 
-      let lr = 5.0;
-      if (wc === 0) lr = 4.5;
+      // LR (Lexical Resource) - gắt
+      let lr = 4.5;
+      if (wc === 0) lr = 4.0;
       else {
-        lr += (uniqueRatio >= 0.75 && wc >= 25) ? 1.0 : uniqueRatio < 0.5 ? -0.5 : 0;
-        lr -= Math.min(1.5, basicSlop * 0.25);
+        if (uniqueRatio >= 0.78 && wc >= 35) lr += 1.25;
+        else if (uniqueRatio < 0.55) lr -= 0.75;
+        lr -= Math.min(2.0, basicSlop * 0.4);
       }
-      lr = Math.max(4.0, Math.min(8.5, roundBand(lr)));
+      lr = ieltsRound(lr);
 
-      let gra = 5.5;
-      if (wc === 0) gra = 4.5;
-      else gra += Math.min(1.0, complexClauses * 0.35) - grammarHits.length * 0.75;
-      gra = Math.max(4.0, Math.min(8.5, roundBand(gra)));
+      // GRA (Grammatical Range & Accuracy) - gắt
+      let gra = 5.0;
+      if (wc === 0) gra = 4.0;
+      else {
+        gra += Math.min(1.0, complexClauses * 0.35);
+        gra -= grammarHits.length * 1.0;
+        if (wc < 20) gra -= 0.5;
+      }
+      gra = ieltsRound(gra);
 
+      // Pronunciation - không có ghi âm bị chặn tối đa 5.0
       let pron = hasAudio ? 5.5 : 4.5;
-      if (hasAudio && wc >= 30 && grammarHits.length === 0) pron = 6.5;
-      pron = Math.max(4.0, Math.min(8.5, roundBand(pron)));
+      if (hasAudio && wc >= 45 && grammarHits.length === 0 && fillers <= 1) pron = 6.5;
+      if (!hasAudio && pron > 5.0) pron = 5.0;
+      pron = ieltsRound(pron);
 
-      const overall = roundBand((fc + lr + gra + pron) / 4);
-      const transcriptView = txt || (hasAudio ? '(Đã có file ghi âm, trình duyệt chưa bắt được sub tiếng Anh)' : '(Chưa có sub tiếng Anh)');
+      const overall = ieltsRound((fc + lr + gra + pron) / 4);
+      const transcriptView = txt || (hasAudio ? '(Đã có file ghi âm, chưa bắt được sub tiếng Anh)' : '(Chưa có sub tiếng Anh)');
 
       const upgradedText = txt
-        ? `From my perspective, ${txt.replace(/\byesterday i go\b/gi, 'yesterday I went').replace(/\bvery good\b/gi, 'particularly beneficial').replace(/\bvery bad\b/gi, 'quite detrimental').replace(/\bi am agree\b/gi, 'I strongly agree').replace(/\bpeople is\b/gi, 'people are').replace(/\b(um+|uh+|like)\b/gi, '')}`
+        ? `From my perspective, ${txt.replace(/\byesterday i go\b/gi, 'yesterday I went').replace(/\bvery good\b/gi, 'particularly beneficial').replace(/\bvery bad\b/gi, 'quite detrimental').replace(/\bi am agree\b/gi, 'I strongly agree').replace(/\bpeople is\b/gi, 'people are').replace(/\b(um+|uh+|like|you know|basically)\b/gi, '')}`
         : `From my perspective, regarding "${q || 'this topic'}", I would give a clear answer, add a specific example, and conclude concisely.`;
 
       const weakest = [['FC', fc], ['LR', lr], ['GRA', gra], ['P', pron]].sort((a, b) => a[1] - b[1])[0];
@@ -938,10 +960,10 @@
       document.getElementById('sp-report').style.display = 'block';
       document.getElementById('sp-overall').textContent = overall.toFixed(1);
       document.getElementById('sp-criteria').innerHTML = [
-        ['Fluency & Coherence', fc, `Độ dài ${wc} từ, ${connectors} từ nối, ${fillers} từ đệm. ${fillers > 1 ? 'Cần cắt từ đệm.' : 'Mạch ý khá gọn.'}`],
-        ['Lexical Resource', lr, `Độ đa dạng ${Math.round(uniqueRatio * 100)}%, ${basicSlop} từ quá cơ bản. ${basicSlop > 0 ? 'Thay good/bad/very bằng collocation.' : 'Từ vựng ổn.'}`],
-        ['Grammatical Range & Accuracy', gra, `${complexClauses} mệnh đề phụ. ${grammarHits.length ? grammarHits.join(' ') : 'Chưa phát hiện lỗi cứng.'}`],
-        ['Pronunciation', pron, hasAudio ? 'Có file ghi âm; chú ý trọng âm & nối âm.' : 'Thiếu file ghi âm nên bị kéo điểm.']
+        ['Fluency & Coherence', fc, `${wc} từ, ${connectors} liên kết, ${fillers} filler. ${wc < 45 ? 'Quá ngắn để lên 6.5+.' : fillers > 1 ? 'Cắt filler ngay.' : 'Mạch ý ổn.'}`],
+        ['Lexical Resource', lr, `Đa dạng ${Math.round(uniqueRatio * 100)}%, ${basicSlop} từ sơ cấp. ${basicSlop > 0 ? 'Thay good/bad/very bằng collocation.' : 'Cần thêm từ học thuật.'}`],
+        ['Grammatical Range & Accuracy', gra, `${complexClauses} mệnh đề phụ. ${grammarHits.length ? grammarHits.join(' ') : 'Chưa thấy lỗi cứng.'}`],
+        ['Pronunciation', pron, hasAudio ? 'Có ghi âm; chú ý trọng âm & nối âm.' : 'Không có ghi âm → trần 5.0.']
       ].map(([name, sc, tip]) => `
         <div class="score-box"><strong>${name}</strong><div class="score-num" style="color:${sc < 6 ? '#be123c' : '#15803d'}">${sc.toFixed(1)}</div><div class="muted">${tip}</div></div>
       `).join('');
@@ -952,7 +974,7 @@
         <div style="margin-top:4px;">"${upgradedText}"</div>
         <div class="muted" style="margin-top:6px;">Gợi ý mở rộng: Nêu 1 ví dụ thực tế (số liệu/tình huống) + 1 câu kết luận nêu hệ quả lâu dài.</div>
       `;
-      document.getElementById('sp-comment').textContent = `[Examiner strict] ${part} — "${q || 'Chưa ghi câu hỏi'}". Overall ${overall.toFixed(1)}.`;
+      document.getElementById('sp-comment').textContent = `[IELTS Strict] ${part} — "${q || 'Chưa ghi câu hỏi'}". Overall ${overall.toFixed(1)}.`;
       document.getElementById('sp-improve').textContent = `Ưu tiên kéo ${weakest[0]} (${weakest[1].toFixed(1)}). Nếu chưa ưng ý, bấm "Luyện lại" hoặc "Nạp lại" ở bảng lịch sử bên dưới.`;
 
       spHistory.unshift({

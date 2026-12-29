@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Forest Treasure — v9</title>
+  <title>IELTS Forest Treasure — v10</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -100,14 +100,22 @@
     .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #dcfce7; color: #166534; }
     .badge.due { background: #ffe4e6; color: #be123c; }
     .badge.gold { background: #fef3c7; color: #92400e; }
+    .badge.water { background: #e0f2fe; color: #0369a1; }
     .badge.mythic { background: #f3e8ff; color: #6b21a8; border: 1.5px solid #c084fc; }
     .badge.retry { background: #ffedd5; color: #9a3412; }
 
     canvas#dino-canvas {
-      width: 100%; max-width: 980px; height: 220px; display: block;
+      width: 100%; max-width: 980px; height: 225px; display: block;
       background: linear-gradient(180deg, #dcfce7 0%, #f0fdf4 72%, #86efac 72%, #4ade80 100%);
       border: 3px solid #2e7d32; border-radius: 20px;
     }
+    .garden-strip {
+      margin-top: 10px; background: #f0fdf4; border: 2px solid #bbf7d0;
+      border-radius: 16px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .water-bar { flex: 1; min-width: 180px; height: 12px; background: #dcfce7; border-radius: 999px; overflow: hidden; border: 1px solid #86efac; }
+    .water-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #16a34a); transition: width 0.25s ease; }
     .q-modal {
       margin-top: 12px; background: #fffbeb; border: 2.5px solid #f59e0b;
       border-radius: 18px; padding: 14px;
@@ -127,6 +135,7 @@
     .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; }
     .score-box { background: #f3faf2; border: 2px solid #c3e0c0; border-radius: 18px; padding: 12px; }
     .score-num { font-family: 'Fredoka', sans-serif; font-size: 1.5rem; color: var(--ok); }
+    .transcript-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 16px; padding: 12px; margin-top: 10px; }
     .upgrade-box { background: #fffbeb; border: 2.5px solid #fcd34d; border-radius: 18px; padding: 14px; margin-top: 12px; }
     .muted { color: var(--muted); font-size: 0.9rem; }
     kbd { background: #eef6ee; border: 1px solid #b8d6b5; border-radius: 6px; padding: 1px 6px; font-size: 0.85em; }
@@ -135,7 +144,7 @@
 <body>
   <header>
     <h1>IELTS Forest Treasure</h1>
-    <p>Lịch từ vựng SRS • Xương Rồng & T-Rex Ẩn • Speaking Lab</p>
+    <p>Lịch từ vựng SRS • Xương Rồng & T-Rex Tưới Cây • Speaking Lab</p>
   </header>
 
   <div class="wrap">
@@ -197,18 +206,28 @@
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <div>
-            <h3 style="margin:0;">Xương Rồng & T-Rex Ẩn (Nhảy xong là mở câu hỏi)</h3>
+            <h3 style="margin:0;">Xương Rồng, Đá Rêu & T-Rex (Nhảy tới chướng ngại vật là mở câu hỏi)</h3>
             <div class="muted" id="dino-mode-label">Chế độ: Tất cả từ • Enter chạy • Space/↑ gọi T-Rex & nhảy • 1-4 chọn đáp án</div>
           </div>
           <div class="row">
             <span class="badge" id="dino-score">Điểm: 0</span>
+            <span class="badge water" id="dino-water">💧 Chuỗi nước: 0</span>
             <span class="badge gold" id="dino-streak">Rương: 0/5</span>
             <span class="badge due" id="dino-lives">Mạng: 3</span>
             <button type="button" class="btn-gold btn-sm" id="btn-dino-start">Chơi / Chơi lại (Enter)</button>
             <button type="button" class="btn-soft btn-sm" id="btn-dino-jump">Gọi & Nhảy (Space)</button>
           </div>
         </div>
-        <canvas id="dino-canvas" width="980" height="220"></canvas>
+        <canvas id="dino-canvas" width="980" height="225"></canvas>
+
+        <div class="garden-strip">
+          <div>
+            <strong id="tree-stage-label">🌱 Mầm non (0/8 nước)</strong>
+            <div class="muted" id="tree-stage-desc">Trả lời đúng để tưới nước cho cây lớn thành hoa & cây cổ thụ kho báu.</div>
+          </div>
+          <div class="water-bar"><div class="water-fill" id="water-fill" style="width:0%;"></div></div>
+        </div>
+
         <div id="dino-question-box" class="q-modal" style="display:none;"></div>
         <div id="dino-reward-box" class="reward-modal" style="display:none;"></div>
         <div style="margin-top:12px;">
@@ -232,12 +251,12 @@
         </div>
         <div class="row" style="margin-bottom:10px;">
           <button type="button" class="btn-wood btn-sm" id="btn-rec">Bắt đầu ghi âm</button>
-          <button type="button" class="btn-soft btn-sm" id="btn-stt">Chép lời tự động (tùy chọn)</button>
+          <button type="button" class="btn-soft btn-sm" id="btn-stt">Chép lời tự động (Transcript)</button>
           <button type="button" class="btn-gold btn-sm" id="btn-fill-demo">Điền ví dụ test (có lỗi IF)</button>
           <span class="muted" id="rec-status">Chưa ghi âm</span>
         </div>
         <audio id="sp-audio" controls style="width:100%; margin-bottom:10px; display:none;"></audio>
-        <textarea id="sp-notes" placeholder="Ghi chú/ý chính hoặc bản chép lời (càng sát lời nói thì IF chấm càng chặt)..."></textarea>
+        <textarea id="sp-notes" placeholder="Transcript / lời thoại hoặc ghi chú câu trả lời (càng sát lời nói thì IF chấm càng chặt)..."></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn-gold" id="btn-submit-sp">Gửi câu đã trả lời để nhận điểm</button>
           <button type="button" class="btn-soft btn-sm" id="btn-clear-form">Xóa ô nhập</button>
@@ -250,6 +269,7 @@
           Overall Band: <span id="sp-overall">6.0</span>
         </div>
         <div class="score-grid" id="sp-criteria"></div>
+        <div class="transcript-box" id="sp-transcript"></div>
         <div class="upgrade-box" id="sp-upgrade"></div>
         <div style="margin-top:12px;">
           <strong>Nhận xét tổng quan:</strong>
@@ -272,7 +292,7 @@
             <thead>
               <tr>
                 <th>Thời gian</th>
-                <th>Part / Câu hỏi</th>
+                <th>Part / Câu hỏi & Transcript</th>
                 <th>FC</th>
                 <th>LR</th>
                 <th>GRA</th>
@@ -305,12 +325,13 @@
       { id: 106, eng: 'pragmatic', pos: 'adj', ipa: '/præɡˈmæt.ɪk/', vi: 'thực tế, thực dụng', reps: 0, next: Date.now() }
     ];
 
-    let db = JSON.parse(localStorage.getItem('forest_v9_vocab') || 'null');
+    let db = JSON.parse(localStorage.getItem('forest_v10_vocab') || 'null');
     if (!db) db = { [TODAY]: [...STARTER_WORDS] };
     if (!db[TODAY]) db[TODAY] = [];
 
-    let rewards = JSON.parse(localStorage.getItem('forest_v9_rewards') || '[]');
-    let spHistory = JSON.parse(localStorage.getItem('forest_v9_sp_history') || '[]');
+    let rewards = JSON.parse(localStorage.getItem('forest_v10_rewards') || '[]');
+    let waterStreak = Number(localStorage.getItem('forest_v10_water') || '0');
+    let spHistory = JSON.parse(localStorage.getItem('forest_v10_sp_history') || '[]');
     let currentDay = TODAY;
     let dinoReviewOnly = false;
     let filterRetryOnly = false;
@@ -324,14 +345,15 @@
       { name: 'Trái Tim Pha Lê Rừng', rarity: 'Mythic', perk: 'Hào quang bứt phá Band 7.5+' }
     ];
 
-    function saveDB() { localStorage.setItem('forest_v9_vocab', JSON.stringify(db)); }
-    function saveRewards() { localStorage.setItem('forest_v9_rewards', JSON.stringify(rewards)); }
-    function saveSpHistory() { localStorage.setItem('forest_v9_sp_history', JSON.stringify(spHistory)); }
+    function saveDB() { localStorage.setItem('forest_v10_vocab', JSON.stringify(db)); }
+    function saveRewards() { localStorage.setItem('forest_v10_rewards', JSON.stringify(rewards)); }
+    function saveWater() { localStorage.setItem('forest_v10_water', String(waterStreak)); }
+    function saveSpHistory() { localStorage.setItem('forest_v10_sp_history', JSON.stringify(spHistory)); }
 
     function switchToTab(t) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
-      if (t === 'dino') drawDinoScene();
+      if (t === 'dino') { drawDinoScene(); renderGarden(); }
     }
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchToTab(btn.dataset.tab)));
 
@@ -429,17 +451,19 @@
       saveDB(); renderVocab();
     });
 
-    // Dino Game (Summon T-Rex on jump -> always show question after clearing cactus)
+    // Dino Game (Multiple obstacles + mid-jump question + watering tree streak)
     const canvas = document.getElementById('dino-canvas');
     const ctx = canvas.getContext('2d');
     const REWARD_GOAL = 5;
-    const SUMMON_RANGE = 250;
+    const SUMMON_RANGE = 270;
+    const OBSTACLE_TYPES = ['cactus', 'rock', 'stump'];
     let clearedInRun = 0;
     let dinoState = {
       running: false,
       pausedForQ: false,
       dinoVisible: false,
-      jumpedThisCycle: false,
+      askedThisCycle: false,
+      obsType: 'cactus',
       score: 0,
       lives: 3,
       dinoY: 135,
@@ -447,6 +471,22 @@
       obsX: 860,
       raf: null
     };
+
+    function getTreeStage(w) {
+      if (w >= 8) return { icon: '🌲✨', name: 'Cây cổ thụ kho báu', desc: 'Rừng đã nở rộ! Vẫn tiếp tục tưới nước để tích lũy rương.' };
+      if (w >= 6) return { icon: '🌳', name: 'Cây gỗ sồi', desc: 'Tán lá rộng lớn, sắp đạt mốc Cây cổ thụ (8 nước).' };
+      if (w >= 4) return { icon: '🌸', name: 'Bông hoa rực rỡ', desc: 'Hoa kho báu đã nở! Thêm 2 giọt nước nữa thành Cây gỗ sồi.' };
+      if (w >= 2) return { icon: '🌿', name: 'Cây bụi', desc: 'Cây đang vươn cao, thêm 2 giọt nước nữa sẽ nở hoa.' };
+      return { icon: '🌱', name: 'Mầm non', desc: 'Trả lời đúng để tưới nước cho cây lớn thành hoa & cây cổ thụ.' };
+    }
+
+    function renderGarden() {
+      const st = getTreeStage(waterStreak);
+      const capped = Math.min(waterStreak, 8);
+      document.getElementById('tree-stage-label').textContent = `${st.icon} ${st.name} (${waterStreak}/8 nước)`;
+      document.getElementById('tree-stage-desc').textContent = st.desc;
+      document.getElementById('water-fill').style.width = `${(capped / 8) * 100}%`;
+    }
 
     function renderRewards() {
       const el = document.getElementById('reward-history');
@@ -457,20 +497,31 @@
 
     function updateDinoHud() {
       document.getElementById('dino-score').textContent = `Điểm: ${dinoState.score}`;
+      document.getElementById('dino-water').textContent = `💧 Chuỗi nước: ${waterStreak}`;
       document.getElementById('dino-streak').textContent = `Rương: ${clearedInRun}/${REWARD_GOAL}`;
       document.getElementById('dino-lives').textContent = `Mạng: ${dinoState.lives}`;
       document.getElementById('dino-mode-label').textContent = dinoReviewOnly
-        ? 'Chế độ: Ôn SRS • Nhảy xong luôn mở câu hỏi'
-        : 'Chế độ: Tất cả từ • Nhảy xong luôn mở câu hỏi';
+        ? 'Chế độ: Ôn SRS • Nhảy tới chướng ngại vật mở câu hỏi ngay'
+        : 'Chế độ: Tất cả từ • Nhảy tới chướng ngại vật mở câu hỏi ngay';
+      renderGarden();
     }
 
-    function drawCactus(ox) {
-      ctx.fillStyle = '#166534';
-      ctx.fillRect(ox + 12, 134, 14, 42);
-      ctx.fillRect(ox + 2, 146, 10, 7);
-      ctx.fillRect(ox + 2, 136, 6, 14);
-      ctx.fillRect(ox + 26, 150, 10, 7);
-      ctx.fillRect(ox + 30, 139, 6, 15);
+    function drawObstacle(ox, type) {
+      if (type === 'rock') {
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.moveTo(ox + 2, 176); ctx.lineTo(ox + 10, 146); ctx.lineTo(ox + 26, 142); ctx.lineTo(ox + 38, 176);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(ox + 14, 150, 9, 6);
+      } else if (type === 'stump') {
+        ctx.fillStyle = '#7c4d25'; ctx.fillRect(ox + 6, 146, 26, 30);
+        ctx.fillStyle = '#a16207'; ctx.fillRect(ox + 4, 142, 30, 7);
+      } else {
+        ctx.fillStyle = '#166534';
+        ctx.fillRect(ox + 12, 134, 14, 42);
+        ctx.fillRect(ox + 2, 146, 10, 7); ctx.fillRect(ox + 2, 136, 6, 14);
+        ctx.fillRect(ox + 26, 150, 10, 7); ctx.fillRect(ox + 30, 139, 6, 15);
+      }
     }
 
     function drawDino(x, y) {
@@ -492,22 +543,27 @@
 
     function drawDinoScene() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#2e7d32'; ctx.fillRect(0, 175, canvas.width, 45);
+      ctx.fillStyle = '#2e7d32'; ctx.fillRect(0, 175, canvas.width, 50);
       ctx.fillStyle = '#1b4332'; ctx.fillRect(0, 175, canvas.width, 5);
+
+      // Vẽ cây kho báu đang lớn ở góc phải
+      const st = getTreeStage(waterStreak);
+      ctx.font = '38px "Baloo 2", sans-serif';
+      ctx.fillText(st.icon, canvas.width - 78, 172);
 
       const x = 72;
       const ox = dinoState.obsX;
-      drawCactus(ox);
+      drawObstacle(ox, dinoState.obsType);
 
       const dist = ox - x;
       if (dinoState.running && !dinoState.dinoVisible && dist <= SUMMON_RANGE && dist > 30) {
         ctx.fillStyle = '#14532d';
         ctx.font = 'bold 16px "Baloo 2", sans-serif';
-        ctx.fillText('⚡ Ấn Space / ↑ để gọi T-Rex & nhảy (nhảy xong sẽ mở câu hỏi)!', x, 56);
+        ctx.fillText('⚡ Ấn Space / ↑ để gọi T-Rex & nhảy (mở câu hỏi ngay khi nhảy)!', x, 52);
       } else if (!dinoState.running) {
         ctx.fillStyle = '#14532d';
         ctx.font = 'bold 16px "Baloo 2", sans-serif';
-        ctx.fillText('Ấn Enter để chạy — tới gần xương rồng rồi ấn Space/↑ để gọi T-Rex!', x, 56);
+        ctx.fillText('Ấn Enter để chạy — tới gần chướng ngại vật rồi ấn Space/↑ để nhảy!', x, 52);
       }
 
       if (dinoState.dinoVisible || dinoState.pausedForQ) {
@@ -545,17 +601,20 @@
       box.style.display = 'block';
       box.innerHTML = `
         <strong>✨ Rương bùng nổ! Bạn nhận được: ${loot.name} (<span class="badge ${loot.rarity === 'Mythic' ? 'mythic' : 'gold'}">${loot.rarity}</span>)</strong>
-        <div class="muted" style="margin-top:4px;">${loot.perk} • Thưởng +${bonus} điểm (Tổng: ${dinoState.score}).</div>
+        <div class="muted" style="margin-top:4px;">${loot.perk} • Thưởng +${bonus} điểm (Tổng: ${dinoState.score}) • Cây hiện tại: ${getTreeStage(waterStreak).name}.</div>
         <button type="button" class="btn-gold btn-sm" id="btn-next-round" style="margin-top:8px;">Nhận & chạy tiếp (Enter)</button>
       `;
       document.getElementById('btn-next-round').addEventListener('click', () => {
         clearedInRun = 0; box.style.display = 'none';
-        dinoState.obsX = 920; dinoState.dinoVisible = false; dinoState.jumpedThisCycle = false; dinoState.pausedForQ = false; updateDinoHud();
+        dinoState.obsX = 920; dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+        dinoState.dinoVisible = false; dinoState.askedThisCycle = false; dinoState.pausedForQ = false;
+        updateDinoHud();
       });
     }
 
     function triggerVocabGate() {
       dinoState.pausedForQ = true;
+      dinoState.askedThisCycle = true;
       dinoState.dinoVisible = true;
       const dueWords = getDueWords();
       const userWords = Object.entries(db).flatMap(([day, list]) => (list || []).map(w => ({ ...w, day })));
@@ -568,20 +627,24 @@
       const box = document.getElementById('dino-question-box');
       box.style.display = 'block';
       box.innerHTML = `
-        <strong>${dinoReviewOnly ? '[SRS]' : '[Gate]'} Nhảy xong rồi! Nghĩa "${target.vi || target.eng}" là từ nào? (Phím 1-${choices.length})</strong>
+        <strong>${dinoReviewOnly ? '[SRS]' : '[Đang nhảy]'} Nghĩa "${target.vi || target.eng}" là từ nào? (Phím 1-${choices.length})</strong>
         ${choices.map((c, i) => `<button type="button" class="opt-btn" data-ans="${c.eng === target.eng}">${i + 1}. ${c.eng}</button>`).join('')}
       `;
       box.querySelectorAll('.opt-btn').forEach(btn => btn.addEventListener('click', () => {
         box.style.display = 'none';
         if (btn.dataset.ans === 'true') {
           dinoState.score += 10; clearedInRun += 1;
+          waterStreak += 1; saveWater();
           markWordReviewedInDB(target); updateDinoHud();
           if (clearedInRun >= REWARD_GOAL) { claimReward(); return; }
         } else {
           dinoState.lives -= 1;
+          waterStreak = Math.max(0, waterStreak - 1); saveWater();
           if (dinoState.lives <= 0) { dinoState.running = false; alert(`Hết mạng! Điểm: ${dinoState.score} — nhấn Enter để chơi lại.`); }
         }
-        dinoState.obsX = 920; dinoState.dinoVisible = false; dinoState.jumpedThisCycle = false; dinoState.pausedForQ = false; updateDinoHud();
+        dinoState.obsX = 920; dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+        dinoState.dinoVisible = false; dinoState.askedThisCycle = false; dinoState.pausedForQ = false;
+        updateDinoHud();
       }));
     }
 
@@ -593,11 +656,13 @@
         dinoState.vy += 0.65;
         if (dinoState.dinoY >= 135) { dinoState.dinoY = 135; dinoState.vy = 0; }
 
-        // Mỗi lần đã gọi T-Rex nhảy và đi qua khỏi cây xương rồng (obsX < 68) -> mở câu hỏi
-        if (dinoState.jumpedThisCycle && dinoState.obsX < 68) {
+        // Trong quá trình nhảy khi tới gần chướng ngại vật -> mở câu hỏi ngay
+        if (dinoState.dinoVisible && !dinoState.askedThisCycle && dinoState.obsX <= 225 && dinoState.dinoY < 126) {
           triggerVocabGate();
         } else if (dinoState.obsX < -45) {
-          dinoState.obsX = 920; dinoState.dinoVisible = false; dinoState.jumpedThisCycle = false;
+          dinoState.obsX = 920;
+          dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+          dinoState.dinoVisible = false; dinoState.askedThisCycle = false;
         }
       }
       drawDinoScene();
@@ -611,7 +676,8 @@
       document.getElementById('dino-question-box').style.display = 'none';
       document.getElementById('dino-reward-box').style.display = 'none';
       dinoState = {
-        running: true, pausedForQ: false, dinoVisible: false, jumpedThisCycle: false,
+        running: true, pausedForQ: false, dinoVisible: false, askedThisCycle: false,
+        obsType: OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)],
         score: 0, lives: 3, dinoY: 135, vy: 0, obsX: 860, raf: null
       };
       updateDinoHud(); dinoLoop();
@@ -623,7 +689,6 @@
       const dist = dinoState.obsX - 72;
       if (dist <= SUMMON_RANGE || dinoState.dinoVisible) {
         dinoState.dinoVisible = true;
-        dinoState.jumpedThisCycle = true;
         if (dinoState.dinoY >= 134) dinoState.vy = -12;
       }
     }
@@ -655,7 +720,7 @@
       }
     });
 
-    // Speaking Lab + Strict IF + Demo + Retry/Delete
+    // Speaking Lab + Strict IF + Detailed Feedback + Transcript + Upgrade + Retry/Delete
     let rec = null, chunks = [], isRec = false, hasAudio = false;
     document.getElementById('btn-rec').addEventListener('click', async () => {
       const btn = document.getElementById('btn-rec');
@@ -714,7 +779,7 @@
           <td>
             <strong>[${item.part}]</strong> ${item.q || '(Chưa ghi câu hỏi)'}
             ${item.retry ? '<span class="badge retry" style="margin-left:4px;">Cần luyện lại</span>' : ''}
-            ${item.notes ? `<div class="muted">${item.notes}</div>` : ''}
+            ${item.notes ? `<div class="muted">📝 Transcript: "${item.notes}"</div>` : ''}
           </td>
           <td>${item.fc.toFixed(1)}</td>
           <td>${item.lr.toFixed(1)}</td>
@@ -810,8 +875,10 @@
       pron = Math.max(4.0, Math.min(8.5, roundBand(pron)));
 
       const overall = roundBand((fc + lr + gra + pron) / 4);
+      const transcriptView = txt || (hasAudio ? '(Đã có file ghi âm, chưa nhập/chép lời transcript)' : '(Chưa có transcript)');
+
       const upgradedText = txt
-        ? `From my perspective, ${txt.replace(/\bvery good\b/gi, 'particularly beneficial').replace(/\bvery bad\b/gi, 'quite detrimental').replace(/\bi am agree\b/gi, 'I strongly agree').replace(/\bpeople is\b/gi, 'people are')}`
+        ? `From my perspective, ${txt.replace(/\byesterday i go\b/gi, 'yesterday I went').replace(/\bvery good\b/gi, 'particularly beneficial').replace(/\bvery bad\b/gi, 'quite detrimental').replace(/\bi am agree\b/gi, 'I strongly agree').replace(/\bpeople is\b/gi, 'people are').replace(/\b(um+|uh+|like)\b/gi, '')}`
         : `From my perspective, regarding "${q || 'this topic'}", I would give a clear answer, add a specific example, and conclude concisely.`;
 
       const weakest = [['FC', fc], ['LR', lr], ['GRA', gra], ['P', pron]].sort((a, b) => a[1] - b[1])[0];
@@ -819,15 +886,20 @@
       document.getElementById('sp-report').style.display = 'block';
       document.getElementById('sp-overall').textContent = overall.toFixed(1);
       document.getElementById('sp-criteria').innerHTML = [
-        ['Fluency & Coherence', fc, `${wc} từ, ${connectors} từ nối, ${fillers} từ đệm.`],
-        ['Lexical Resource', lr, `Đa dạng từ ${Math.round(uniqueRatio * 100)}%, ${basicSlop} từ quá cơ bản.`],
-        ['Grammatical Range & Accuracy', gra, grammarHits.length ? grammarHits.join(' ') : `${complexClauses} mệnh đề phụ, chưa thấy lỗi lớn.`],
-        ['Pronunciation', pron, hasAudio ? 'Có file ghi âm để tự đối chiếu.' : 'Thiếu file ghi âm nên bị kéo điểm.']
+        ['Fluency & Coherence', fc, `Độ dài ${wc} từ, ${connectors} từ nối, ${fillers} từ đệm. ${fillers > 1 ? 'Cần cắt từ đệm.' : 'Mạch ý khá gọn.'}`],
+        ['Lexical Resource', lr, `Độ đa dạng ${Math.round(uniqueRatio * 100)}%, ${basicSlop} từ quá cơ bản. ${basicSlop > 0 ? 'Thay good/bad/very bằng collocation.' : 'Từ vựng ổn.'}`],
+        ['Grammatical Range & Accuracy', gra, `${complexClauses} mệnh đề phụ. ${grammarHits.length ? grammarHits.join(' ') : 'Chưa phát hiện lỗi cứng.'}`],
+        ['Pronunciation', pron, hasAudio ? 'Có file ghi âm; chú ý trọng âm & nối âm.' : 'Thiếu file ghi âm nên bị kéo điểm.']
       ].map(([name, sc, tip]) => `
         <div class="score-box"><strong>${name}</strong><div class="score-num" style="color:${sc < 6 ? '#be123c' : '#15803d'}">${sc.toFixed(1)}</div><div class="muted">${tip}</div></div>
       `).join('');
 
-      document.getElementById('sp-upgrade').innerHTML = `<strong>✨ Câu trả lời nâng cao tham khảo:</strong><div style="margin-top:4px;">"${upgradedText}"</div>`;
+      document.getElementById('sp-transcript').innerHTML = `<strong>📝 Transcript câu trả lời:</strong><div style="margin-top:4px;">"${transcriptView}"</div>`;
+      document.getElementById('sp-upgrade').innerHTML = `
+        <strong>✨ Cách nâng cao câu trả lời (Band 7.0+):</strong>
+        <div style="margin-top:4px;">"${upgradedText}"</div>
+        <div class="muted" style="margin-top:6px;">Gợi ý mở rộng: Nêu 1 ví dụ thực tế (số liệu/tình huống) + 1 câu kết luận nêu hệ quả lâu dài.</div>
+      `;
       document.getElementById('sp-comment').textContent = `[Examiner strict] ${part} — "${q || 'Chưa ghi câu hỏi'}". Overall ${overall.toFixed(1)}.`;
       document.getElementById('sp-improve').textContent = `Ưu tiên kéo ${weakest[0]} (${weakest[1].toFixed(1)}). Nếu chưa ưng ý, bấm "Luyện lại" hoặc "Nạp lại" ở bảng lịch sử bên dưới.`;
 

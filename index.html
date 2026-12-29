@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Forest Treasure — v11</title>
+  <title>IELTS Forest Treasure — v12</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -138,19 +138,26 @@
     }
     .reward-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
+    .live-sub-box {
+      background: #0f172a; color: #f8fafc; border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 10px; border: 2px solid #334155;
+    }
+    .live-sub-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #93c5fd; font-weight: 700; }
+    .live-sub-text { margin-top: 4px; font-size: 1.02rem; line-height: 1.45; min-height: 28px; }
+    .live-interim { color: #fde68a; font-style: italic; }
+
     .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; }
     .score-box { background: #f3faf2; border: 2px solid #c3e0c0; border-radius: 18px; padding: 12px; }
     .score-num { font-family: 'Fredoka', sans-serif; font-size: 1.5rem; color: var(--ok); }
     .transcript-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 16px; padding: 12px; margin-top: 10px; }
     .upgrade-box { background: #fffbeb; border: 2.5px solid #fcd34d; border-radius: 18px; padding: 14px; margin-top: 12px; }
     .muted { color: var(--muted); font-size: 0.9rem; }
-    kbd { background: #eef6ee; border: 1px solid #b8d6b5; border-radius: 6px; padding: 1px 6px; font-size: 0.85em; }
   </style>
 </head>
 <body>
   <header>
     <h1>IELTS Forest Treasure</h1>
-    <p>Chuỗi ngày tưới hoa Vocab • T-Rex Thử Thách • Speaking Lab</p>
+    <p>Chuỗi ngày tưới hoa Vocab • T-Rex Thử Thách • Speaking Lab (Live Sub)</p>
   </header>
 
   <div class="wrap">
@@ -169,10 +176,10 @@
             <div style="flex:1; min-width:200px;">
               <div class="row" style="justify-content:space-between;">
                 <strong id="flower-stage-title">Chuỗi 1 ngày • Nụ nhỏ</strong>
-                <span class="badge water" id="flower-water-badge">💧 1 giọt nước hôm nay</span>
+                <span class="badge water" id="flower-water-badge">💧 1 giọt nước</span>
               </div>
               <div class="muted" id="flower-stage-desc" style="margin-top:2px;">
-                Mỗi ngày đăng nhập Vocab tự nhận nước tưới cho bông hoa lớn dần.
+                Mỗi ngày vào Vocab tự nhận nước tưới cho bông hoa lớn dần.
               </div>
               <div class="water-bar"><div class="water-fill" id="flower-bar" style="width:14%;"></div></div>
             </div>
@@ -255,7 +262,7 @@
     <!-- TAB 3 -->
     <section id="panel-speaking" class="panel">
       <div class="card">
-        <h3>Tự đặt câu hỏi & Ghi âm trả lời</h3>
+        <h3>Tự đặt câu hỏi & Ghi âm trả lời (Có Sub tiếng Anh trực tiếp)</h3>
         <div class="grid" style="margin-bottom:10px;">
           <select id="sp-part">
             <option value="Part 1">Part 1</option>
@@ -265,13 +272,21 @@
           <input id="sp-question" placeholder="Tự đặt câu hỏi Speaking của bạn..." />
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <button type="button" class="btn-wood btn-sm" id="btn-rec">Bắt đầu ghi âm</button>
-          <button type="button" class="btn-soft btn-sm" id="btn-stt">Chép lời tự động (Transcript)</button>
+          <button type="button" class="btn-wood btn-sm" id="btn-rec">Bắt đầu ghi âm + Live Sub</button>
           <button type="button" class="btn-gold btn-sm" id="btn-fill-demo">Điền ví dụ test (có lỗi IF)</button>
           <span class="muted" id="rec-status">Chưa ghi âm</span>
         </div>
         <audio id="sp-audio" controls style="width:100%; margin-bottom:10px; display:none;"></audio>
-        <textarea id="sp-notes" placeholder="Transcript / lời thoại hoặc ghi chú câu trả lời (càng sát lời nói thì IF chấm càng chặt)..."></textarea>
+
+        <div class="live-sub-box" id="live-sub-box">
+          <div class="live-sub-label">Sub tiếng Anh trực tiếp (Live Transcript)</div>
+          <div class="live-sub-text">
+            <span id="live-final"></span>
+            <span class="live-interim" id="live-interim"></span>
+          </div>
+        </div>
+
+        <textarea id="sp-notes" placeholder="Bản transcript tiếng Anh sẽ tự hiện ở đây khi bạn nói (hoặc bạn có thể sửa tay trước khi gửi)..."></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn-gold" id="btn-submit-sp">Gửi câu đã trả lời để nhận điểm</button>
           <button type="button" class="btn-soft btn-sm" id="btn-clear-form">Xóa ô nhập</button>
@@ -307,7 +322,7 @@
             <thead>
               <tr>
                 <th>Thời gian</th>
-                <th>Part / Câu hỏi & Transcript</th>
+                <th>Part / Câu hỏi & Sub</th>
                 <th>FC</th>
                 <th>LR</th>
                 <th>GRA</th>
@@ -340,12 +355,11 @@
       { id: 106, eng: 'pragmatic', pos: 'adj', ipa: '/præɡˈmæt.ɪk/', vi: 'thực tế, thực dụng', reps: 0, next: Date.now() }
     ];
 
-    let db = JSON.parse(localStorage.getItem('forest_v11_vocab') || 'null');
+    let db = JSON.parse(localStorage.getItem('forest_v12_vocab') || 'null');
     if (!db) db = { [TODAY]: [...STARTER_WORDS] };
     if (!db[TODAY]) db[TODAY] = [];
 
-    // Chuỗi ngày học & giọt nước tưới hoa tự động theo ngày
-    let streakData = JSON.parse(localStorage.getItem('forest_v11_streak') || 'null');
+    let streakData = JSON.parse(localStorage.getItem('forest_v12_streak') || 'null');
     if (!streakData) {
       streakData = { days: 1, waters: 1, lastCheckIn: TODAY };
     } else if (streakData.lastCheckIn !== TODAY) {
@@ -355,11 +369,11 @@
       streakData.days = diffDays === 1 ? streakData.days + 1 : 1;
       streakData.waters += 1;
       streakData.lastCheckIn = TODAY;
-      localStorage.setItem('forest_v11_streak', JSON.stringify(streakData));
+      localStorage.setItem('forest_v12_streak', JSON.stringify(streakData));
     }
 
-    let rewards = JSON.parse(localStorage.getItem('forest_v11_rewards') || '[]');
-    let spHistory = JSON.parse(localStorage.getItem('forest_v11_sp_history') || '[]');
+    let rewards = JSON.parse(localStorage.getItem('forest_v12_rewards') || '[]');
+    let spHistory = JSON.parse(localStorage.getItem('forest_v12_sp_history') || '[]');
     let currentDay = TODAY;
     let dinoReviewOnly = false;
     let filterRetryOnly = false;
@@ -373,10 +387,10 @@
       { name: 'Trái Tim Pha Lê Rừng', rarity: 'Mythic', perk: 'Hào quang bứt phá Band 7.5+' }
     ];
 
-    function saveDB() { localStorage.setItem('forest_v11_vocab', JSON.stringify(db)); }
-    function saveStreak() { localStorage.setItem('forest_v11_streak', JSON.stringify(streakData)); }
-    function saveRewards() { localStorage.setItem('forest_v11_rewards', JSON.stringify(rewards)); }
-    function saveSpHistory() { localStorage.setItem('forest_v11_sp_history', JSON.stringify(spHistory)); }
+    function saveDB() { localStorage.setItem('forest_v12_vocab', JSON.stringify(db)); }
+    function saveStreak() { localStorage.setItem('forest_v12_streak', JSON.stringify(streakData)); }
+    function saveRewards() { localStorage.setItem('forest_v12_rewards', JSON.stringify(rewards)); }
+    function saveSpHistory() { localStorage.setItem('forest_v12_sp_history', JSON.stringify(spHistory)); }
 
     function getFlowerStage(waters) {
       if (waters >= 10) return { icon: '🌻✨', name: 'Hoa kho báu tỏa sáng', desc: 'Bông hoa đã nở rực rỡ nhất! Tiếp tục giữ chuỗi mỗi ngày.' };
@@ -505,23 +519,15 @@
       saveDB(); renderVocab();
     });
 
-    // Dino Game (More obstacles + speed scaling + jump opens question directly)
+    // Dino Game
     const canvas = document.getElementById('dino-canvas');
     const ctx = canvas.getContext('2d');
     const REWARD_GOAL = 5;
     const OBSTACLE_TYPES = ['cactus', 'rock', 'stump'];
     let clearedInRun = 0;
     let dinoState = {
-      running: false,
-      pausedForQ: false,
-      obsType: 'cactus',
-      speed: 5.2,
-      score: 0,
-      lives: 3,
-      dinoY: 135,
-      vy: 0,
-      obsX: 860,
-      raf: null
+      running: false, pausedForQ: false, obsType: 'cactus',
+      speed: 5.2, score: 0, lives: 3, dinoY: 135, vy: 0, obsX: 860, raf: null
     };
 
     function renderRewards() {
@@ -532,14 +538,10 @@
     }
 
     function updateDinoHud() {
-      const mult = (dinoState.speed / 5.2).toFixed(1);
       document.getElementById('dino-score').textContent = `Điểm: ${dinoState.score}`;
-      document.getElementById('dino-speed').textContent = `Tốc độ: ${mult}x`;
+      document.getElementById('dino-speed').textContent = `Tốc độ: ${(dinoState.speed / 5.2).toFixed(1)}x`;
       document.getElementById('dino-streak').textContent = `Rương: ${clearedInRun}/${REWARD_GOAL}`;
       document.getElementById('dino-lives').textContent = `Mạng: ${dinoState.lives}`;
-      document.getElementById('dino-mode-label').textContent = dinoReviewOnly
-        ? 'Chế độ: Ôn SRS • Bấm nhảy là mở câu hỏi trả lời'
-        : 'Chế độ: Tất cả từ • Bấm nhảy là mở câu hỏi trả lời';
     }
 
     function drawObstacle(ox, type) {
@@ -570,7 +572,6 @@
       ctx.fillRect(x + 24, y - 12, 24, 5); ctx.fillRect(x + 36, y + 14, 10, 4); ctx.fillRect(x + 44, y + 14, 4, 9);
       ctx.fillStyle = '#fffdf7'; ctx.fillRect(x + 30, y - 24, 6, 6);
       ctx.fillStyle = '#0f172a'; ctx.fillRect(x + 33, y - 23, 3, 4);
-
       ctx.fillStyle = '#143326';
       if (y < 134) { ctx.fillRect(x + 8, y + 32, 9, 10); ctx.fillRect(x + 23, y + 29, 9, 10); }
       else if (step === 0) { ctx.fillRect(x + 7, y + 32, 9, 13); ctx.fillRect(x + 24, y + 32, 9, 7); }
@@ -581,15 +582,12 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#2e7d32'; ctx.fillRect(0, 175, canvas.width, 50);
       ctx.fillStyle = '#1b4332'; ctx.fillRect(0, 175, canvas.width, 5);
-
-      const x = 72;
       drawObstacle(dinoState.obsX, dinoState.obsType);
-      drawDino(x, dinoState.dinoY);
-
+      drawDino(72, dinoState.dinoY);
       if (!dinoState.running) {
         ctx.fillStyle = '#14532d';
         ctx.font = 'bold 16px "Baloo 2", sans-serif';
-        ctx.fillText('Ấn Enter để chạy — ấn Space / ↑ (hoặc nút Nhảy) để bật câu hỏi từ vựng!', x, 50);
+        ctx.fillText('Ấn Enter để chạy — ấn Space / ↑ (hoặc nút Nhảy) để bật câu hỏi từ vựng!', 72, 50);
       }
     }
 
@@ -618,7 +616,6 @@
       dinoState.score += bonus;
       rewards.unshift({ name: loot.name, rarity: loot.rarity, score: dinoState.score, at: new Date().toLocaleTimeString('vi-VN') });
       saveRewards(); renderRewards(); updateDinoHud();
-
       const box = document.getElementById('dino-reward-box');
       box.style.display = 'block';
       box.innerHTML = `
@@ -663,15 +660,10 @@
           if (clearedInRun >= REWARD_GOAL) { claimReward(); return; }
         } else {
           dinoState.lives -= 1;
-          if (dinoState.lives <= 0) {
-            dinoState.running = false;
-            alert(`Hết mạng! Điểm: ${dinoState.score} — nhấn Enter để chơi lại.`);
-          }
+          if (dinoState.lives <= 0) { dinoState.running = false; alert(`Hết mạng! Điểm: ${dinoState.score} — nhấn Enter để chơi lại.`); }
         }
-        dinoState.obsX = 920;
-        dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
-        dinoState.pausedForQ = false;
-        updateDinoHud();
+        dinoState.obsX = 920; dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+        dinoState.pausedForQ = false; updateDinoHud();
       }));
     }
 
@@ -681,19 +673,13 @@
         dinoState.obsX -= dinoState.speed;
         dinoState.dinoY += dinoState.vy; dinoState.vy += 0.65;
         if (dinoState.dinoY >= 135) { dinoState.dinoY = 135; dinoState.vy = 0; }
-
         if (dinoState.obsX <= 116 && dinoState.obsX >= 68 && dinoState.dinoY >= 115) {
           dinoState.lives -= 1;
-          dinoState.obsX = 920;
-          dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
-          if (dinoState.lives <= 0) {
-            dinoState.running = false;
-            alert(`Va chướng ngại vật hết mạng! Điểm: ${dinoState.score} — nhấn Enter để chơi lại.`);
-          }
+          dinoState.obsX = 920; dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+          if (dinoState.lives <= 0) { dinoState.running = false; alert(`Va chướng ngại vật hết mạng! Điểm: ${dinoState.score} — nhấn Enter để chơi lại.`); }
           updateDinoHud();
         } else if (dinoState.obsX < -45) {
-          dinoState.obsX = 920;
-          dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+          dinoState.obsX = 920; dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
         }
       }
       drawDinoScene();
@@ -721,14 +707,12 @@
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      const dinoActive = document.getElementById('panel-dino').classList.contains('active');
-      if (!dinoActive) return;
+      if (!document.getElementById('panel-dino').classList.contains('active')) return;
       const qBox = document.getElementById('dino-question-box');
       const rBox = document.getElementById('dino-reward-box');
       if (qBox.style.display === 'block' && ['1', '2', '3', '4'].includes(e.key)) {
         const btns = qBox.querySelectorAll('.opt-btn');
-        const idx = Number(e.key) - 1;
-        if (btns[idx]) btns[idx].click();
+        if (btns[Number(e.key) - 1]) btns[Number(e.key) - 1].click();
         return;
       }
       if (e.key === 'Enter') {
@@ -741,8 +725,50 @@
       }
     });
 
-    // Speaking Lab + Strict IF + Detailed Feedback + Transcript + Upgrade + Retry/Delete
+    // Speaking Lab + Live Subtitles + Recording + Strict IF
     let rec = null, chunks = [], isRec = false, hasAudio = false;
+    let recognition = null, finalTranscript = '';
+
+    function startLiveSubtitles() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        document.getElementById('live-interim').textContent = 'Trình duyệt không hỗ trợ Live Sub tự động.';
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = 'en-US';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      finalTranscript = document.getElementById('sp-notes').value.trim();
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const text = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += (finalTranscript ? ' ' : '') + text.trim();
+          else interim += text;
+        }
+        document.getElementById('live-final').textContent = finalTranscript;
+        document.getElementById('live-interim').textContent = interim ? ` ${interim}` : '';
+        document.getElementById('sp-notes').value = (finalTranscript + (interim ? ' ' + interim : '')).trim();
+      };
+      recognition.onerror = () => {};
+      recognition.onend = () => {
+        if (isRec) {
+          try { recognition.start(); } catch {}
+        }
+      };
+      try { recognition.start(); } catch {}
+    }
+
+    function stopLiveSubtitles() {
+      if (recognition) {
+        try { recognition.stop(); } catch {}
+        recognition = null;
+      }
+      document.getElementById('live-interim').textContent = '';
+    }
+
     document.getElementById('btn-rec').addEventListener('click', async () => {
       const btn = document.getElementById('btn-rec');
       if (!isRec) {
@@ -751,35 +777,39 @@
           rec = new MediaRecorder(stream); chunks = [];
           rec.ondataavailable = e => chunks.push(e.data);
           rec.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
             const audio = document.getElementById('sp-audio');
             audio.src = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
             audio.style.display = 'block'; hasAudio = true;
-            document.getElementById('rec-status').textContent = 'Đã ghi âm xong.';
+            stopLiveSubtitles();
+            document.getElementById('rec-status').textContent = 'Đã lưu ghi âm & sub tiếng Anh.';
           };
-          rec.start(); isRec = true; btn.textContent = 'Dừng ghi âm'; btn.classList.add('btn-bad');
-          document.getElementById('rec-status').textContent = 'Đang ghi âm...';
+          rec.start(); isRec = true;
+          startLiveSubtitles();
+          btn.textContent = 'Dừng ghi âm'; btn.classList.add('btn-bad');
+          document.getElementById('rec-status').textContent = 'Đang ghi âm + chạy sub tiếng Anh...';
         } catch { alert('Không truy cập được micro.'); }
-      } else { rec.stop(); isRec = false; btn.textContent = 'Bắt đầu ghi âm'; btn.classList.remove('btn-bad'); }
-    });
-
-    document.getElementById('btn-stt').addEventListener('click', () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert('Trình duyệt không hỗ trợ chép lời tự động.');
-      const r = new SR(); r.lang = 'en-US';
-      r.onresult = e => { document.getElementById('sp-notes').value = e.results[0][0].transcript; };
-      r.start();
+      } else {
+        isRec = false;
+        rec.stop();
+        btn.textContent = 'Bắt đầu ghi âm + Live Sub'; btn.classList.remove('btn-bad');
+      }
     });
 
     document.getElementById('btn-fill-demo').addEventListener('click', () => {
       document.getElementById('sp-part').value = 'Part 3';
       document.getElementById('sp-question').value = 'How has urban life changed in recent years?';
-      document.getElementById('sp-notes').value =
-        'Yesterday I go to the city center and um people is very good at using apps, like very bad traffic is still there.';
+      finalTranscript = 'Yesterday I go to the city center and um people is very good at using apps, like very bad traffic is still there.';
+      document.getElementById('live-final').textContent = finalTranscript;
+      document.getElementById('sp-notes').value = finalTranscript;
     });
 
     document.getElementById('btn-clear-form').addEventListener('click', () => {
+      finalTranscript = '';
       document.getElementById('sp-question').value = '';
       document.getElementById('sp-notes').value = '';
+      document.getElementById('live-final').textContent = '';
+      document.getElementById('live-interim').textContent = '';
       hasAudio = false;
       const audio = document.getElementById('sp-audio');
       audio.style.display = 'none'; audio.src = '';
@@ -800,7 +830,7 @@
           <td>
             <strong>[${item.part}]</strong> ${item.q || '(Chưa ghi câu hỏi)'}
             ${item.retry ? '<span class="badge retry" style="margin-left:4px;">Cần luyện lại</span>' : ''}
-            ${item.notes ? `<div class="muted">📝 Transcript: "${item.notes}"</div>` : ''}
+            ${item.notes ? `<div class="muted">🎬 Sub EN: "${item.notes}"</div>` : ''}
           </td>
           <td>${item.fc.toFixed(1)}</td>
           <td>${item.lr.toFixed(1)}</td>
@@ -827,6 +857,7 @@
         document.getElementById('sp-part').value = target.part;
         document.getElementById('sp-question').value = target.q || '';
         document.getElementById('sp-notes').value = target.notes || '';
+        document.getElementById('live-final').textContent = target.notes || '';
         switchToTab('speaking');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }));
@@ -896,7 +927,7 @@
       pron = Math.max(4.0, Math.min(8.5, roundBand(pron)));
 
       const overall = roundBand((fc + lr + gra + pron) / 4);
-      const transcriptView = txt || (hasAudio ? '(Đã có file ghi âm, chưa nhập/chép lời transcript)' : '(Chưa có transcript)');
+      const transcriptView = txt || (hasAudio ? '(Đã có file ghi âm, trình duyệt chưa bắt được sub tiếng Anh)' : '(Chưa có sub tiếng Anh)');
 
       const upgradedText = txt
         ? `From my perspective, ${txt.replace(/\byesterday i go\b/gi, 'yesterday I went').replace(/\bvery good\b/gi, 'particularly beneficial').replace(/\bvery bad\b/gi, 'quite detrimental').replace(/\bi am agree\b/gi, 'I strongly agree').replace(/\bpeople is\b/gi, 'people are').replace(/\b(um+|uh+|like)\b/gi, '')}`
@@ -915,7 +946,7 @@
         <div class="score-box"><strong>${name}</strong><div class="score-num" style="color:${sc < 6 ? '#be123c' : '#15803d'}">${sc.toFixed(1)}</div><div class="muted">${tip}</div></div>
       `).join('');
 
-      document.getElementById('sp-transcript').innerHTML = `<strong>📝 Transcript câu trả lời:</strong><div style="margin-top:4px;">"${transcriptView}"</div>`;
+      document.getElementById('sp-transcript').innerHTML = `<strong>🎬 Sub / Transcript tiếng Anh:</strong><div style="margin-top:4px;">"${transcriptView}"</div>`;
       document.getElementById('sp-upgrade').innerHTML = `
         <strong>✨ Cách nâng cao câu trả lời (Band 7.0+):</strong>
         <div style="margin-top:4px;">"${upgradedText}"</div>

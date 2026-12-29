@@ -103,7 +103,6 @@
     .badge.mythic { background: #f3e8ff; color: #6b21a8; border: 1.5px solid #c084fc; }
     .badge.retry { background: #ffedd5; color: #9a3412; }
 
-    /* Dino Game */
     canvas#dino-canvas {
       width: 100%; max-width: 980px; height: 220px; display: block;
       background: linear-gradient(180deg, #dcfce7 0%, #f0fdf4 72%, #86efac 72%, #4ade80 100%);
@@ -125,7 +124,6 @@
     }
     .reward-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
-    /* Speaking */
     .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; }
     .score-box { background: #f3faf2; border: 2px solid #c3e0c0; border-radius: 18px; padding: 12px; }
     .score-num { font-family: 'Fredoka', sans-serif; font-size: 1.5rem; color: var(--ok); }
@@ -199,7 +197,7 @@
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <div>
             <h3 style="margin:0;">T-Rex Rừng Kho Báu (Nhấn <kbd>Enter</kbd> để chạy)</h3>
-            <div class="muted" id="dino-mode-label">Chế độ: Tất cả từ • Phím 1-4 chọn đáp án khi mở rương</div>
+            <div class="muted" id="dino-mode-label">Chế độ: Tất cả từ • Enter chạy/nhảy • 1-4 chọn đáp án</div>
           </div>
           <div class="row">
             <span class="badge" id="dino-score">Điểm: 0</span>
@@ -295,36 +293,14 @@
     }
     const TODAY = getTodayISO();
 
-    let db = JSON.parse(localStorage.getItem('forest_v5_vocab') || 'null');
-    if (!db) {
-      db = {
-        [TODAY]: [
-          { id: 1, eng: 'resilient', pos: 'adj', ipa: '/rɪˈzɪl.jənt/', vi: 'kiên cường, mau phục hồi', reps: 0, next: Date.now() },
-          { id: 2, eng: 'alleviate', pos: 'v', ipa: '/əˈliː.vi.eɪt/', vi: 'làm dịu, giảm bớt', reps: 0, next: Date.now() }
-        ]
-      };
-    }
-    if (!db[TODAY]) db[TODAY] = [];
-
-    let rewards = JSON.parse(localStorage.getItem('forest_v5_rewards') || '[]');
-    let spHistory = JSON.parse(localStorage.getItem('forest_v5_sp_history') || '[]');
-    let currentDay = TODAY;
-    let dinoReviewOnly = false;
-    let filterRetryOnly = false;
-
-    const TREASURE_POOL = [
-      { name: 'La Bàn Rêu Xanh', rarity: 'Common', perk: 'Mở đường lối mòn cổ' },
-      { name: 'Ngọc Sương Mai', rarity: 'Common', perk: 'Làm mát trí nhớ từ vựng' },
-      { name: 'Đèn Lồng Đom Đóm', rarity: 'Rare', perk: 'Soi rõ bẫy ngữ pháp' },
-      { name: 'Bùa Hộ Mệnh Gỗ Sồi', rarity: 'Rare', perk: 'Tăng tinh thần chạy marathon' },
-      { name: 'Vương Miện Lá Vàng', rarity: 'Mythic', perk: 'Danh hiệu Chúa Tể Rừng IELTS' },
-      { name: 'Trái Tim Pha Lê Rừng', rarity: 'Mythic', perk: 'Hào quang bứt phá Band 7.5+' }
+    const STARTER_WORDS = [
+      { id: 101, eng: 'resilient', pos: 'adj', ipa: '/rɪˈzɪl.jənt/', vi: 'kiên cường, mau phục hồi', reps: 0, next: Date.now() },
+      { id: 102, eng: 'alleviate', pos: 'v', ipa: '/əˈliː.vi.eɪt/', vi: 'làm dịu, giảm bớt', reps: 0, next: Date.now() },
+      { id: 103, eng: 'sustainable', pos: 'adj', ipa: '/səˈsteɪ.nə.bəl/', vi: 'bền vững', reps: 0, next: Date.now() },
+      { id: 104, eng: 'ambiguous', pos: 'adj', ipa: '/æmˈbɪɡ.ju.əs/', vi: 'mơ hồ, đa nghĩa', reps: 0, next: Date.now() },
+      { id: 105, eng: 'mitigate', pos: 'v', ipa: '/ˈmɪt.ɪ.ɡeɪt/', vi: 'giảm nhẹ', reps: 0, next: Date.now() },
+      { id: 106, eng: 'pragmatic', pos: 'adj', ipa: '/præɡˈmæt.ɪk/', vi: 'thực tế, thực dụng', reps: 0, next: Date.now() }
     ];
 
-    function saveDB() { localStorage.setItem('forest_v5_vocab', JSON.stringify(db)); }
-    function saveRewards() { localStorage.setItem('forest_v5_rewards', JSON.stringify(rewards)); }
-    function saveSpHistory() { localStorage.setItem('forest_v5_sp_history', JSON.stringify(spHistory)); }
-
-    function switchToTab(t) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-'
+    let db = JSON.parse(localStorage.getItem('forest_v6_vocab') || 'null');
+    if (!db) db = { [TODAY]: STARTER_

@@ -3,587 +3,301 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Self-Study Hub | Cute Edition</title>
+  <title>IELTS Forest Treasure Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fdf7fb;
-      --card: #ffffff;
-      --primary: #ec4899;
-      --primary-dark: #db2777;
-      --soft: #fce7f3;
-      --lavender: #ede9fe;
-      --text: #312e45;
-      --muted: #7c7596;
-      --border: #f3d5e7;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --bad: #f43f5e;
+      --bg-dark: #1f3b2c;
+      --bg-soft: #eef7ee;
+      --card: #fffdf7;
+      --wood: #7c4d25;
+      --wood-light: #b07d4b;
+      --leaf: #2e7d32;
+      --leaf-light: #4caf50;
+      --gold: #f59e0b;
+      --gold-bg: #fef3c7;
+      --text: #2c3a2f;
+      --muted: #647467;
+      --border: #d5e6d2;
+      --bad: #e11d48;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Nunito', 'Quicksand', system-ui, sans-serif;
-      background: radial-gradient(circle at top right, #fce7f3 0%, var(--bg) 45%, #f3e8ff 100%);
+      font-family: 'Baloo 2', 'Fredoka', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(163, 230, 53, 0.25) 0%, transparent 35%),
+        radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.18) 0%, transparent 35%),
+        linear-gradient(180deg, #dff3df 0%, #eef7ee 55%, #e8f5e9 100%);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.5;
       min-height: 100vh;
     }
     header {
-      background: linear-gradient(135deg, #f472b6, #a855f7);
+      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 60%, #40916c 100%);
       color: #fff;
-      padding: 22px 16px;
+      padding: 22px 16px 26px;
       text-align: center;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.18);
+      border-bottom: 6px solid var(--wood);
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 10px 26px rgba(27, 67, 50, 0.24);
     }
-    header h1 { margin: 0 0 4px; font-family: 'Quicksand', sans-serif; font-size: 1.65rem; }
-    header p { margin: 0; font-size: 0.95rem; opacity: 0.95; }
-    .container { max-width: 1000px; margin: 18px auto 44px; padding: 0 14px; }
-    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    header h1 {
+      margin: 0;
+      font-family: 'Fredoka', 'Baloo 2', sans-serif;
+      font-size: 1.9rem;
+      letter-spacing: 0.5px;
+      text-shadow: 0 3px 0 #143326;
+    }
+    header p { margin: 4px 0 10px; opacity: 0.95; font-size: 1rem; }
+
+    /* Thanh bản đồ kho báu */
+    .treasure-bar {
+      max-width: 680px;
+      margin: 0 auto;
+      background: rgba(255, 253, 247, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .bar-track {
+      flex: 1;
+      height: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .container { max-width: 1020px; margin: 18px auto 46px; padding: 0 14px; }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
     .tab-btn {
       flex: 1;
-      min-width: 150px;
-      padding: 11px 14px;
-      border: 2px solid var(--border);
+      min-width: 155px;
+      padding: 12px 14px;
+      border: 3px solid var(--border);
       background: var(--card);
       color: var(--text);
-      border-radius: 16px;
-      font-weight: 800;
+      border-radius: 20px;
+      font-family: 'Fredoka', 'Baloo 2', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      box-shadow: 0 4px 0 #c1d8be;
+      transition: 0.15s;
     }
+    .tab-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c1d8be; }
     .tab-btn.active {
-      background: linear-gradient(135deg, #ec4899, #9333ea);
+      background: linear-gradient(135deg, #2e7d32, #43a047);
       color: #fff;
-      border-color: transparent;
-      transform: translateY(-1px);
+      border-color: #1b5e20;
+      box-shadow: 0 4px 0 #1b5e20;
     }
     .panel { display: none; }
     .panel.active { display: block; }
     .card {
       background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 20px;
+      border: 3px solid var(--border);
+      border-radius: 24px;
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.06);
+      box-shadow: 0 6px 0 rgba(46, 125, 50, 0.08);
     }
-    h2, h3 { margin-top: 0; font-family: 'Quicksand', sans-serif; color: #5b21b6; }
+    h2, h3 {
+      margin-top: 0;
+      font-family: 'Fredoka', 'Baloo 2', sans-serif;
+      color: #1b4332;
+    }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
-    input, select, textarea, button { font-family: inherit; font-size: 0.95rem; }
+    input, select, textarea, button { font-family: inherit; font-size: 0.98rem; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid #e9d5ff;
-      border-radius: 14px;
+      padding: 10px 13px;
+      border: 2px solid #c8e6c9;
+      border-radius: 16px;
       background: #fff;
       color: var(--text);
+      font-weight: 600;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.14);
+      border-color: var(--leaf);
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.18);
     }
-    textarea { min-height: 76px; resize: vertical; }
+    textarea { min-height: 82px; resize: vertical; }
     button {
-      padding: 10px 15px;
-      border-radius: 14px;
+      padding: 10px 16px;
+      border-radius: 16px;
       border: none;
-      background: var(--primary);
+      background: var(--leaf);
       color: #fff;
-      font-weight: 800;
+      font-family: 'Fredoka', 'Baloo 2', sans-serif;
+      font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      box-shadow: 0 3px 0 #1b5e20;
+      transition: 0.12s;
     }
-    button:hover { background: var(--primary-dark); }
-    .btn-ghost { background: var(--soft); color: #9d174d; }
-    .btn-ghost:hover { background: #fbcfe8; }
-    .btn-lav { background: var(--lavender); color: #5b21b6; }
-    .btn-lav:hover { background: #ddd6fe; }
-    .btn-ok { background: var(--ok); }
-    .btn-warn { background: var(--warn); }
-    .btn-bad { background: var(--bad); }
-    .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 11px; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button:hover { filter: brightness(1.05); }
+    button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1b5e20; }
+    .btn-gold { background: var(--gold); color: #451a03; box-shadow: 0 3px 0 #b45309; }
+    .btn-wood { background: var(--wood); box-shadow: 0 3px 0 #4e2d12; }
+    .btn-soft { background: #e8f5e9; color: #1b5e20; box-shadow: 0 3px 0 #c8e6c9; }
+    .btn-bad { background: var(--bad); box-shadow: 0 3px 0 #9f1239; }
+    .btn-sm { padding: 6px 12px; font-size: 0.88rem; border-radius: 13px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Vocab cards/table đẹp hơn */
-    .vocab-grid {
+    /* Học phần (Sets) */
+    .set-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 12px;
       margin-top: 12px;
     }
-    .vocab-card {
-      border: 1.5px solid #f3d5e7;
-      background: linear-gradient(180deg, #ffffff 0%, #fff9fc 100%);
-      border-radius: 18px;
+    .set-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #f1f8e9 100%);
+      border: 2.5px solid #aed581;
+      border-radius: 20px;
       padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      cursor: pointer;
+      transition: 0.15s;
     }
-    .vocab-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .vocab-word { font-size: 1.15rem; font-weight: 800; color: #831843; }
-    .vocab-ipa { font-size: 0.86rem; color: var(--muted); }
-    .vocab-mean {
-      background: #fdf2f8;
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-weight: 700;
-      color: #4c1d95;
+    .set-card:hover { transform: translateY(-2px); }
+    .set-card.active {
+      border-color: var(--gold);
+      background: #fffbeb;
+      box-shadow: 0 5px 0 #fde68a;
     }
-    .hide-mean .vocab-mean { filter: blur(6px); cursor: pointer; }
-    .hide-mean .vocab-mean:hover { filter: none; }
-
+    .set-title { font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: #1b4332; }
     .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      background: var(--lavender);
-      color: #5b21b6;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #dcedc8;
+      color: #33691e;
     }
+    .badge.gold { background: var(--gold-bg); color: #92400e; }
     .badge.due { background: #ffe4e6; color: #be123c; }
-    .badge.ok { background: #d1fae5; color: #065f46; }
-    .review-box {
-      border: 2px dashed #f472b6;
-      background: #fdf2f8;
+
+    .vocab-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .vocab-chip {
+      background: #fff;
+      border: 2px solid #dcedc8;
       border-radius: 18px;
+      padding: 12px;
+    }
+    .srs-box {
+      border: 3px dashed #8bc34a;
+      background: #f1f8e9;
+      border-radius: 22px;
       padding: 18px;
       text-align: center;
     }
-    .band-box {
-      background: #ecfdf5;
-      border: 1.5px solid #a7f3d0;
-      border-radius: 16px;
+    /* Game tình huống */
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 8px;
+      background: #fff;
+      color: var(--text);
+      border: 2px solid #c8e6c9;
+      box-shadow: 0 3px 0 #c8e6c9;
+    }
+    .quiz-option.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .quiz-option.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    /* Speaking */
+    .crit-card {
+      background: #f6fbf5;
+      border: 2px solid #c8e6c9;
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .upgrade-box {
+      background: #fffbeb;
+      border: 2.5px solid #fcd34d;
+      border-radius: 18px;
       padding: 14px;
       margin-top: 12px;
     }
-    .band-score { font-size: 1.7rem; font-weight: 800; color: #047857; }
-    .crit-card {
-      border: 1.5px solid #ede9fe;
-      border-radius: 16px;
-      padding: 13px;
-      background: #faf7ff;
-      margin-bottom: 10px;
-    }
-    .muted { color: var(--muted); font-size: 0.88rem; }
-    .timer { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
-    .roleplay-msg {
-      background: #fdf4ff;
-      border-left: 4px solid #a855f7;
-      padding: 12px 14px;
+    .error-item {
+      background: #fff1f2;
+      border-left: 5px solid #f43f5e;
+      padding: 8px 12px;
       border-radius: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
+    .muted { color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <header>
-    <h1>IELTS Self-Study Hub</h1>
-    <p>Vocab SRS xinh xắn • Roleplay từ chính từ vựng của bạn • Speaking Lab chấm điểm cá nhân</p>
+    <h1>IELTS Forest Treasure</h1>
+    <p>Đi xuyên khu rừng từ vựng • Mở rương tình huống • Chinh phục Speaking</p>
+    <div class="treasure-bar">
+      <span>🌲</span>
+      <div class="bar-track"><div id="xp-fill" class="bar-fill"></div></div>
+      <span id="xp-text">0 Xu vàng</span>
+      <span>💎</span>
+    </div>
   </header>
 
   <div class="container">
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('vocab', this)">1. Vocab SRS</button>
-      <button class="tab-btn" onclick="switchTab('roleplay', this)">2. Roleplay & Game</button>
+      <button class="tab-btn active" onclick="switchTab('vocab', this)">1. Bộ Học Phần Từ Vựng</button>
+      <button class="tab-btn" onclick="switchTab('game', this)">2. Trò Chơi Tình Huống</button>
       <button class="tab-btn" onclick="switchTab('speaking', this)">3. Speaking Lab</button>
     </div>
 
-    <!-- TAB 1: VOCAB SRS -->
+    <!-- ==================== TAB 1: BỘ HỌC PHẦN ==================== -->
     <section id="tab-vocab" class="panel active">
       <div class="card">
-        <h3>Thêm từ vựng mới</h3>
+        <h3>Tạo Bộ Học Phần Mới (Ví dụ: Hôm nay - Environment)</h3>
         <div class="grid">
-          <input id="v-word" placeholder="Từ / Cụm từ (vd: resilient)" />
+          <input id="set-name" placeholder="Tên học phần (vd: Ngày 1 - Environment)" />
+          <input id="set-target" type="number" min="1" value="5" placeholder="Mục tiêu số từ" />
+          <button class="btn-gold" onclick="createSet()">+ Tạo học phần</button>
+        </div>
+        <div id="set-list" class="set-grid"></div>
+      </div>
+
+      <div class="card" id="active-set-panel" style="display:none;">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 id="active-set-title" style="margin:0;">Học phần đang chọn</h3>
+          <div class="row">
+            <span id="active-set-progress" class="badge gold">0/0 từ</span>
+            <button class="btn-bad btn-sm" onclick="deleteActiveSet()">Xóa học phần</button>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-bottom:12px;">
+          <input id="v-word" placeholder="Từ / Cụm từ" />
           <input id="v-pos" placeholder="Loại từ (adj, n, v...)" />
-          <input id="v-ipa" placeholder="IPA (vd: /rɪˈzɪl.jənt/)" />
+          <input id="v-ipa" placeholder="IPA (/.../)" />
           <input id="v-mean" placeholder="Nghĩa tiếng Việt" />
-          <input id="v-para" placeholder="Paraphrase / Ví dụ" />
-          <input id="v-deck" placeholder="Chủ đề (vd: Environment)" />
+          <input id="v-para" placeholder="Paraphrase / Ví dụ ngắn" />
+          <button onclick="addWordToSet()">+ Thêm vào bộ này</button>
         </div>
-        <div class="row-actions" style="margin-top:12px;">
-          <button onclick="addVocab()">+ Lưu từ</button>
-          <button class="btn-ghost" onclick="exportVocab()">Xuất JSON</button>
-          <label class="btn-lav" style="padding:10px 15px; border-radius:14px; cursor:pointer; font-weight:800;">
-            Nhập JSON
-            <input type="file" accept=".json" onchange="importVocab(event)" style="display:none;" />
-          </label>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="row-actions" style="justify-content:space-between;">
-          <h3 style="margin:0;">Ôn tập Spaced Repetition</h3>
-          <span id="due-count" class="badge due">0 từ cần ôn</span>
-        </div>
-        <div id="srs-area" class="review-box" style="margin-top:12px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="row-actions" style="justify-content:space-between;">
-          <input id="v-search" placeholder="Tìm từ, nghĩa, chủ đề..." oninput="renderVocab()" style="max-width:300px;" />
-          <button class="btn-ghost" onclick="document.body.classList.toggle('hide-mean')">Ẩn / Hiện nghĩa</button>
-        </div>
-        <div id="v-list" class="vocab-grid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: ROLEPLAY -->
-    <section id="tab-roleplay" class="panel">
-      <div class="card">
-        <h3>Trò chơi đóng vai nhân vật</h3>
-        <div class="grid" style="margin-bottom:10px;">
-          <select id="rp-scenario">
-            <option value="examiner">Phòng thi IELTS Speaking</option>
-            <option value="cafe">Gặp bạn cũ ở quán cà phê</option>
-            <option value="interview">Phỏng vấn học bổng</option>
-          </select>
-          <button onclick="startRoleplay()">Bắt đầu lượt đóng vai</button>
-        </div>
-        <div id="rp-stage"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: SPEAKING LAB -->
-    <section id="tab-speaking" class="panel">
-      <div class="card">
-        <h3>Câu hỏi Speaking (Tự đặt + 1–2 câu thông dụng gợi ý)</h3>
-        <div class="grid">
-          <select id="sp-part">
-            <option value="Part 1">Part 1</option>
-            <option value="Part 2">Part 2</option>
-            <option value="Part 3">Part 3</option>
-            <option value="Custom">Tự chọn</option>
-          </select>
-          <input id="sp-question" placeholder="Tự nhập câu hỏi của bạn..." />
-        </div>
-        <div class="row-actions" style="margin-top:8px;">
-          <span class="muted">Mẫu nhanh:</span>
-          <button type="button" class="btn-lav btn-sm" onclick="fillSampleQ('Do you prefer studying alone or in a group, and why?')">Câu mẫu 1: Học nhóm</button>
-          <button type="button" class="btn-lav btn-sm" onclick="fillSampleQ('How has technology changed the way you relax after a stressful day?')">Câu mẫu 2: Thư giãn</button>
-        </div>
-        <textarea id="sp-outline" placeholder="Gạch nhanh ý chính trước khi nói..." style="margin-top:10px;"></textarea>
-        <div class="row-actions" style="margin-top:12px;">
-          <span class="timer" id="timer-display">00:00</span>
-          <button class="btn-ghost btn-sm" onclick="startTimer(60)">1 phút</button>
-          <button class="btn-ghost btn-sm" onclick="startTimer(120)">2 phút</button>
-          <button class="btn-ghost btn-sm" onclick="stopTimer()">Dừng</button>
-          <span style="margin-left:auto;"></span>
-          <button id="rec-btn" onclick="toggleRecord()">Ghi âm</button>
-        </div>
-        <audio id="audio-playback" controls style="width:100%; margin-top:10px; display:none;"></audio>
-      </div>
-
-      <div class="card">
-        <h3>Chấm điểm 4 tiêu chí IELTS Speaking (Band, Nhận xét & Cách cải thiện)</h3>
-        <div class="grid">
-          <div class="crit-card">
-            <label><strong>Fluency & Coherence</strong></label>
-            <select id="b-fc" onchange="updateBandFeedback()"></select>
-            <p id="fb-fc" class="muted" style="margin:6px 0 0;"></p>
-          </div>
-          <div class="crit-card">
-            <label><strong>Lexical Resource</strong></label>
-            <select id="b-lr" onchange="updateBandFeedback()"></select>
-            <p id="fb-lr" class="muted" style="margin:6px 0 0;"></p>
-          </div>
-          <div class="crit-card">
-            <label><strong>Grammatical Range & Accuracy</strong></label>
-            <select id="b-gra" onchange="updateBandFeedback()"></select>
-            <p id="fb-gra" class="muted" style="margin:6px 0 0;"></p>
-          </div>
-          <div class="crit-card">
-            <label><strong>Pronunciation</strong></label>
-            <select id="b-p" onchange="updateBandFeedback()"></select>
-            <p id="fb-p" class="muted" style="margin:6px 0 0;"></p>
-          </div>
-        </div>
-        <div class="band-box">
-          <div>Overall Band: <span class="band-score" id="overall-band">6.0</span></div>
-          <div id="overall-advice" class="muted" style="margin-top:4px;"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Tự soi & tự sửa lỗi ngữ pháp</h3>
-        <div class="grid">
-          <textarea id="sp-raw" placeholder="Câu gốc mình đã nói (nghi ngờ có lỗi)..."></textarea>
-          <textarea id="sp-fix" placeholder="Tự sửa lại câu đúng + ghi chú lỗi..."></textarea>
-        </div>
-        <button style="margin-top:10px;" onclick="saveSpeakingLog()">+ Lưu bài Speaking</button>
-      </div>
-
-      <div class="card">
-        <h3>Lịch sử Speaking</h3>
-        <div id="sp-history"></div>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    function switchTab(id, btn) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + id).classList.add('active');
-      btn.classList.add('active');
-      if (id === 'vocab') { renderVocab(); renderSRS(); }
-    }
-
-    let vocabs = JSON.parse(localStorage.getItem('ielts_vocabs_v1') || '[]');
-    let currentSRS = null;
-    function saveVocabs() { localStorage.setItem('ielts_vocabs_v1', JSON.stringify(vocabs)); }
-
-    function addVocab() {
-      const word = document.getElementById('v-word').value.trim();
-      if (!word) return alert('Nhập từ vựng trước nhé!');
-      vocabs.unshift({
-        id: Date.now(),
-        word,
-        pos: document.getElementById('v-pos').value.trim(),
-        ipa: document.getElementById('v-ipa').value.trim(),
-        mean: document.getElementById('v-mean').value.trim(),
-        para: document.getElementById('v-para').value.trim(),
-        deck: document.getElementById('v-deck').value.trim() || 'Chung',
-        interval: 0, ease: 2.5, reps: 0, nextReview: Date.now()
-      });
-      saveVocabs();
-      ['v-word','v-pos','v-ipa','v-mean','v-para'].forEach(id => document.getElementById(id).value = '');
-      renderVocab(); renderSRS();
-    }
-
-    function delVocab(id) {
-      vocabs = vocabs.filter(v => v.id !== id);
-      saveVocabs(); renderVocab(); renderSRS();
-    }
-
-    function formatDue(ts) {
-      const diff = Math.ceil((ts - Date.now()) / 86400000);
-      return diff <= 0 ? '<span class="badge due">Ôn ngay</span>' : `<span class="badge ok">${diff} ngày</span>`;
-    }
-
-    function renderVocab() {
-      const q = (document.getElementById('v-search').value || '').toLowerCase();
-      const items = vocabs.filter(v =>
-        v.word.toLowerCase().includes(q) || v.mean.toLowerCase().includes(q) || v.deck.toLowerCase().includes(q)
-      );
-      document.getElementById('v-list').innerHTML = items.length ? items.map(v => `
-        <div class="vocab-card">
-          <div class="vocab-top">
-            <div>
-              <div class="vocab-word">${v.word}</div>
-              <div class="vocab-ipa">${v.pos ? `(${v.pos}) ` : ''}${v.ipa || ''}</div>
-            </div>
-            ${formatDue(v.nextReview)}
-          </div>
-          <div class="vocab-mean">${v.mean || '(chưa ghi nghĩa)'}</div>
-          <div class="muted">${v.para || ''}</div>
-          <div class="row-actions" style="justify-content:space-between; margin-top:auto; padding-top:4px;">
-            <span class="badge">${v.deck}</span>
-            <button class="btn-bad btn-sm" onclick="delVocab(${v.id})">Xóa</button>
-          </div>
-        </div>
-      `).join('') : '<p class="muted">Chưa có từ nào. Thêm từ mới ở khung trên nhé!</p>';
-    }
-
-    function renderSRS() {
-      const due = vocabs.filter(v => v.nextReview <= Date.now());
-      document.getElementById('due-count').textContent = `${due.length} từ cần ôn`;
-      const area = document.getElementById('srs-area');
-      if (!due.length) {
-        currentSRS = null;
-        area.innerHTML = '<strong>Xong hết rồi!</strong> Hôm nay bạn không còn từ nào đến hạn.';
-        return;
-      }
-      currentSRS = due[0];
-      area.innerHTML = `
-        <div style="font-size:1.45rem; font-weight:800; color:#9d174d;">${currentSRS.word}</div>
-        <div class="muted">${currentSRS.ipa || ''}</div>
-        <div id="srs-answer" style="display:none; margin:12px 0; padding:10px; background:#fff; border-radius:12px;">
-          <div><strong>Nghĩa:</strong> ${currentSRS.mean || '-'}</div>
-          <div><strong>Paraphrase:</strong> ${currentSRS.para || '-'}</div>
-        </div>
-        <button id="show-ans-btn" class="btn-ghost" style="margin-top:10px;" onclick="document.getElementById('srs-answer').style.display='block'; this.style.display='none'; document.getElementById('srs-grade').style.display='flex';">Hiện đáp án</button>
-        <div id="srs-grade" class="row-actions" style="display:none; justify-content:center; margin-top:10px;">
-          <button class="btn-bad btn-sm" onclick="gradeSRS(0)">Quên</button>
-          <button class="btn-warn btn-sm" onclick="gradeSRS(1)">Khó</button>
-          <button class="btn-ok btn-sm" onclick="gradeSRS(2)">Nhớ</button>
-          <button class="btn-sm" onclick="gradeSRS(3)">Dễ</button>
-        </div>
-      `;
-    }
-
-    function gradeSRS(q) {
-      if (!currentSRS) return;
-      const v = vocabs.find(x => x.id === currentSRS.id);
-      if (!v) return;
-      if (q === 0) { v.reps = 0; v.interval = 0; v.nextReview = Date.now() + 60000; }
-      else if (q === 1) { v.reps = 1; v.interval = 1; v.nextReview = Date.now() + 86400000; }
-      else {
-        v.reps += 1;
-        const base = q === 2 ? 3 : 7;
-        v.interval = v.reps === 1 ? base : Math.round(Math.max(base, v.interval) * v.ease);
-        v.nextReview = Date.now() + v.interval * 86400000;
-      }
-      saveVocabs(); renderVocab(); renderSRS();
-    }
-
-    function exportVocab() {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(vocabs, null, 2)], { type: 'application/json' }));
-      a.download = 'my-ielts-vocab.json';
-      a.click();
-    }
-
-    function importVocab(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (Array.isArray(data)) { vocabs = [...data, ...vocabs]; saveVocabs(); renderVocab(); renderSRS(); }
-        } catch { alert('File JSON không hợp lệ.'); }
-      };
-      reader.readAsText(file);
-    }
-
-    const scenarios = {
-      examiner: ['Examiner', 'Let us talk about daily habits. Use this word naturally:'],
-      cafe: ['Bạn cũ', 'Dạo này học sao rồi? Kể nghe kèm từ này nhé:'],
-      interview: ['Hội đồng', 'What makes you stand out? Try using this word:']
-    };
-
-    function startRoleplay() {
-      const stage = document.getElementById('rp-stage');
-      if (!vocabs.length) return stage.innerHTML = '<div class="roleplay-msg">Thêm ít nhất 1 từ ở Tab 1 trước nhé!</div>';
-      const [role, line] = scenarios[document.getElementById('rp-scenario').value];
-      const target = vocabs[Math.floor(Math.random() * vocabs.length)];
-      stage.innerHTML = `
-        <div class="roleplay-msg"><strong>${role}:</strong> ${line} <span class="badge">${target.word}</span></div>
-        <textarea id="rp-reply" placeholder="Nhập câu thoại của bạn..."></textarea>
-        <button style="margin-top:8px;" onclick="checkRoleplay('${target.word.replace(/'/g, "\\'")}')">Kiểm tra</button>
-        <div id="rp-result" style="margin-top:8px;"></div>
-      `;
-    }
-
-    function checkRoleplay(word) {
-      const ok = (document.getElementById('rp-reply').value || '').toLowerCase().includes(word.toLowerCase());
-      document.getElementById('rp-result').innerHTML = ok
-        ? `<div class="band-box">Chuẩn rồi! Bạn đã dùng <strong>${word}</strong>.</div>`
-        : `<div class="crit-card" style="color:#be123c;">Chưa thấy từ <strong>${word}</strong>, thử chèn lại nhé!</div>`;
-    }
-
-    function fillSampleQ(q) { document.getElementById('sp-question').value = q; }
-
-    const bandOptions = [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
-    const critNotes = {
-      fc: { low: 'Còn ngập ngừng; gạch 3 ý trước khi nói.', mid: 'Mạch nói ổn, giảm từ đệm.', high: 'Trôi chảy, nối ý tự nhiên.' },
-      lr: { low: 'Lặp từ quen; thêm collocation từ SRS.', mid: 'Paraphrase chưa linh hoạt.', high: 'Từ vựng chính xác, tự nhiên.' },
-      gra: { low: 'Hay sai thì; tự soi lại S-V-O.', mid: 'Có câu phức, sửa lỗi lặp.', high: 'Đa dạng cấu trúc, ít lỗi.' },
-      p: { low: 'Đọc chậm, rõ âm cuối.', mid: 'Nghe lại để chỉnh trọng âm.', high: 'Phát âm rõ, ngữ điệu tốt.' }
-    };
-
-    function initBandSelects() {
-      ['b-fc','b-lr','b-gra','b-p'].forEach(id => {
-        const el = document.getElementById(id);
-        el.innerHTML = bandOptions.map(b => `<option value="${b}" ${b === 6 ? 'selected' : ''}>Band ${b}</option>`).join('');
-      });
-      updateBandFeedback();
-    }
-
-    function ieltsRound(val) {
-      const f = Math.floor(val), d = val - f;
-      return d < 0.25 ? f : d < 0.75 ? f + 0.5 : f + 1;
-    }
-
-    function updateBandFeedback() {
-      const fc = +document.getElementById('b-fc').value;
-      const lr = +document.getElementById('b-lr').value;
-      const gra = +document.getElementById('b-gra').value;
-      const p = +document.getElementById('b-p').value;
-      const pick = (k, s) => s < 6 ? critNotes[k].low : s < 7.5 ? critNotes[k].mid : critNotes[k].high;
-      document.getElementById('fb-fc').textContent = pick('fc', fc);
-      document.getElementById('fb-lr').textContent = pick('lr', lr);
-      document.getElementById('fb-gra').textContent = pick('gra', gra);
-      document.getElementById('fb-p').textContent = pick('p', p);
-      document.getElementById('overall-band').textContent = ieltsRound((fc + lr + gra + p) / 4).toFixed(1);
-      const min = Math.min(fc, lr, gra, p);
-      const weak = fc === min ? 'FC' : lr === min ? 'LR' : gra === min ? 'GRA' : 'Pronunciation';
-      document.getElementById('overall-advice').textContent = `Ưu tiên cải thiện: ${weak} (Band ${min}).`;
-    }
-
-    let timerInt = null;
-    function startTimer(sec) {
-      stopTimer();
-      let left = sec;
-      const disp = document.getElementById('timer-display');
-      const tick = () => {
-        disp.textContent = `${String(Math.floor(left / 60)).padStart(2,'0')}:${String(left % 60).padStart(2,'0')}`;
-        if (left-- <= 0) { stopTimer(); disp.textContent = 'HẾT GIỜ'; }
-      };
-      tick(); timerInt = setInterval(tick, 1000);
-    }
-    function stopTimer() { if (timerInt) clearInterval(timerInt); }
-
-    let mediaRec = null, chunks = [], isRec = false;
-    async function toggleRecord() {
-      const btn = document.getElementById('rec-btn');
-      if (!isRec) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaRec = new MediaRecorder(stream); chunks = [];
-          mediaRec.ondataavailable = e => chunks.push(e.data);
-          mediaRec.onstop = () => {
-            const audio = document.getElementById('audio-playback');
-            audio.src = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
-            audio.style.display = 'block';
-          };
-          mediaRec.start(); isRec = true; btn.textContent = 'Dừng ghi âm'; btn.classList.add('btn-bad');
-        } catch { alert('Không truy cập được micro.'); }
-      } else { mediaRec.stop(); isRec = false; btn.textContent = 'Ghi âm'; btn.classList.remove('btn-bad'); }
-    }
-
-    let spLogs = JSON.parse(localStorage.getItem('ielts_sp_logs_v1') || '[]');
-    function saveSpeakingLog() {
-      const q = document.getElementById('sp-question').value.trim();
-      if (!q) return alert('Nhập câu hỏi trước nhé!');
-      spLogs.unshift({
-        id: Date.now(), date: new Date().toLocaleString('vi-VN'),
-        part: document.getElementById('sp-part').value, question: q,
-        overall: document.getElementById('overall-band').textContent,
-        raw: document.getElementById('sp-raw').value.trim(), fix: document.getElementById('sp-fix').value.trim()
-      });
-      localStorage.setItem('ielts_sp_logs_v1', JSON.stringify(spLogs));
-      renderSpeakingHistory();
-    }
-    function delSpeakingLog(id) {
-      spLogs = spLogs.filter(x => x.id !== id);
-      localStorage.setItem('ielts_sp_logs_v1', JSON.stringify(spLogs));
-      renderSpeakingHistory();
-    }
-    function renderSpeakingHistory() {
-      const box = document.getElementById('sp-history');
-      box.innerHTML = spLogs.length ? spLogs.map(l => `
-        <div class="crit-card">
-          <div class="row-actions" style="justify-content:space-between;">
-            <strong>[${l.part}] ${l.question}</strong><span class="badge ok">Band ${l.overall}</span>
-          </div>
-          <div class="muted">${l.date}</div>
-          ${l.raw ? `<div><strong>Gốc:</strong> ${l.raw}</div>` : ''}
-          ${l.fix ? `<div><strong>Tự sửa:</strong> ${l.fix}</div>` : ''}
-          <button class="btn-bad btn-sm" style="margin-top:6px;" onclick="delSpeakingLog(${l.id})">Xóa</button>
-        </div>
-      `).join('') : '<p class="muted">Chưa có bài lưu.</p>';
-    }
-
-    renderVocab(); renderSRS(); initBandSelects(); renderSpeakingHistory();
-  </script>
-</body>
-</html>
+        <div id="srs-area" class="srs-box"></div>
+        <div id="set-words" class="vocab-list

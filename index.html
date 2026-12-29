@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Forest Treasure — Calendar SRS & Dino Lab</title>
+  <title>IELTS Forest Treasure — Final Manifest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -40,7 +40,7 @@
     header h1 { margin: 0; font-family: 'Fredoka', sans-serif; font-size: 1.8rem; }
     header p { margin: 4px 0 0; opacity: 0.95; }
 
-    .wrap { max-width: 1060px; margin: 18px auto 48px; padding: 0 14px; }
+    .wrap { max-width: 1080px; margin: 18px auto 48px; padding: 0 14px; }
     .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn {
       flex: 1; min-width: 170px; padding: 12px 14px;
@@ -78,7 +78,7 @@
     .btn-wood { background: var(--wood); box-shadow: 0 3px 0 #4e2d12; }
     .btn-soft { background: #e8f5e9; color: #1b5e20; box-shadow: 0 3px 0 #c3e0c0; }
     .btn-bad { background: var(--bad); box-shadow: 0 3px 0 #9f1239; }
-    .btn-sm { padding: 6px 11px; font-size: 0.85rem; border-radius: 12px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.83rem; border-radius: 12px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .reminder-box {
@@ -95,15 +95,17 @@
     .day-chip.due { border-color: #fb7185; box-shadow: inset 0 0 0 1px #fb7185; }
 
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { padding: 10px 8px; border-bottom: 2px solid #e6f2e4; text-align: left; }
+    th, td { padding: 10px 8px; border-bottom: 2px solid #e6f2e4; text-align: left; vertical-align: top; }
     th { background: #f1f8e9; color: #1b4332; font-family: 'Fredoka', sans-serif; }
     .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #dcfce7; color: #166534; }
     .badge.due { background: #ffe4e6; color: #be123c; }
     .badge.gold { background: #fef3c7; color: #92400e; }
+    .badge.mythic { background: #f3e8ff; color: #6b21a8; border: 1.5px solid #c084fc; }
+    .badge.retry { background: #ffedd5; color: #9a3412; }
 
     /* Dino Game */
     canvas#dino-canvas {
-      width: 100%; max-width: 960px; height: 220px; display: block;
+      width: 100%; max-width: 980px; height: 220px; display: block;
       background: linear-gradient(180deg, #dcfce7 0%, #f0fdf4 72%, #86efac 72%, #4ade80 100%);
       border: 3px solid #2e7d32; border-radius: 20px;
     }
@@ -112,9 +114,11 @@
       border-radius: 18px; padding: 14px;
     }
     .reward-modal {
-      margin-top: 12px; background: #ecfdf5; border: 2.5px solid #16a34a;
-      border-radius: 18px; padding: 14px;
+      margin-top: 12px; background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%);
+      border: 2.5px solid #16a34a; border-radius: 18px; padding: 16px;
+      animation: popIn 0.25s ease;
     }
+    @keyframes popIn { from { transform: scale(0.96); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
     .opt-btn {
       display: block; width: 100%; text-align: left; margin-top: 8px;
       background: #fff; color: var(--text); border: 2px solid #c3e0c0; box-shadow: 0 3px 0 #c3e0c0;
@@ -132,7 +136,7 @@
 <body>
   <header>
     <h1>IELTS Forest Treasure</h1>
-    <p>Lịch từ vựng SRS • Khủng long vượt tình huống • Speaking Lab</p>
+    <p>Lịch từ vựng SRS • T-Rex Enter Rush & Kho báu • Speaking Lab</p>
   </header>
 
   <div class="wrap">
@@ -142,7 +146,7 @@
       <button type="button" class="tab-btn" data-tab="speaking">3. Speaking Lab</button>
     </div>
 
-    <!-- TAB 1: VOCAB + LỊCH NGÀY -->
+    <!-- TAB 1 -->
     <section id="panel-vocab" class="panel active">
       <div class="card">
         <div class="reminder-box">
@@ -189,32 +193,32 @@
       </div>
     </section>
 
-    <!-- TAB 2: GAME KHỦNG LONG TÌNH HUỐNG -->
+    <!-- TAB 2 -->
     <section id="panel-dino" class="panel">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <div>
-            <h3 style="margin:0;">Khủng long rừng vượt chướng ngại vật bằng từ vựng</h3>
-            <div class="muted" id="dino-mode-label">Chế độ: Tất cả từ / Lịch đã lưu</div>
+            <h3 style="margin:0;">T-Rex Rừng Kho Báu (Nhấn <kbd>Enter</kbd> để chạy)</h3>
+            <div class="muted" id="dino-mode-label">Chế độ: Tất cả từ • Phím 1-4 chọn đáp án khi mở rương</div>
           </div>
           <div class="row">
             <span class="badge" id="dino-score">Điểm: 0</span>
-            <span class="badge gold" id="dino-streak">Thử thách: 0/5</span>
+            <span class="badge gold" id="dino-streak">Rương: 0/5</span>
             <span class="badge due" id="dino-lives">Mạng: 3</span>
-            <button type="button" class="btn-gold btn-sm" id="btn-dino-start">Bắt đầu / Chơi lại</button>
+            <button type="button" class="btn-gold btn-sm" id="btn-dino-start">Chơi / Chơi lại (Enter)</button>
           </div>
         </div>
-        <canvas id="dino-canvas" width="960" height="220"></canvas>
+        <canvas id="dino-canvas" width="980" height="220"></canvas>
         <div id="dino-question-box" class="q-modal" style="display:none;"></div>
         <div id="dino-reward-box" class="reward-modal" style="display:none;"></div>
         <div style="margin-top:12px;">
-          <strong>🏆 Kho huy hiệu & phần thưởng đã mở:</strong>
+          <strong>✨ Bộ sưu tập kho báu đã mở:</strong>
           <div id="reward-history" class="reward-list"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: SPEAKING LAB -->
+    <!-- TAB 3 -->
     <section id="panel-speaking" class="panel">
       <div class="card">
         <h3>Tự đặt câu hỏi & Ghi âm trả lời</h3>
@@ -232,14 +236,15 @@
           <span class="muted" id="rec-status">Chưa ghi âm</span>
         </div>
         <audio id="sp-audio" controls style="width:100%; margin-bottom:10px; display:none;"></audio>
-        <textarea id="sp-notes" placeholder="Ghi chú/ý chính hoặc bản chép lời (dùng để chấm chi tiết & tạo bản nâng cao)..."></textarea>
+        <textarea id="sp-notes" placeholder="Ghi chú/ý chính hoặc bản chép lời (càng sát lời nói thì IF chấm càng chặt)..."></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn-gold" id="btn-submit-sp">Gửi câu đã trả lời để nhận điểm</button>
+          <button type="button" class="btn-soft btn-sm" id="btn-clear-form">Xóa ô nhập</button>
         </div>
       </div>
 
       <div class="card" id="sp-report" style="display:none;">
-        <h3>Bảng điểm IELTS Speaking & Nhận xét chi tiết từng tiêu chí</h3>
+        <h3>Bảng điểm IELTS Speaking (Examiner Strict)</h3>
         <div style="font-family:'Fredoka',sans-serif; font-size:1.5rem; color:#1b4332; margin-bottom:10px;">
           Overall Band: <span id="sp-overall">6.0</span>
         </div>
@@ -254,7 +259,13 @@
       </div>
 
       <div class="card">
-        <h3>Lịch sử các lần trả lời & Overall</h3>
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <h3 style="margin:0;">Lịch sử các lần trả lời & Overall</h3>
+          <div class="row">
+            <button type="button" class="btn-soft btn-sm" id="btn-filter-retry">Lọc: Cần luyện lại</button>
+            <button type="button" class="btn-bad btn-sm" id="btn-clear-history">Xóa tất cả</button>
+          </div>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -266,6 +277,7 @@
                 <th>GRA</th>
                 <th>P</th>
                 <th>Overall</th>
+                <th>Thao tác</th>
               </tr>
             </thead>
             <tbody id="sp-history-tbody"></tbody>
@@ -279,14 +291,11 @@
     const DAY_MS = 86400000;
     function getTodayISO() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
     const TODAY = getTodayISO();
 
-    let db = JSON.parse(localStorage.getItem('forest_v4_vocab') || 'null');
+    let db = JSON.parse(localStorage.getItem('forest_v5_vocab') || 'null');
     if (!db) {
       db = {
         [TODAY]: [
@@ -297,481 +306,25 @@
     }
     if (!db[TODAY]) db[TODAY] = [];
 
-    let rewards = JSON.parse(localStorage.getItem('forest_v4_rewards') || '[]');
-    let spHistory = JSON.parse(localStorage.getItem('forest_v4_sp_history') || '[]');
+    let rewards = JSON.parse(localStorage.getItem('forest_v5_rewards') || '[]');
+    let spHistory = JSON.parse(localStorage.getItem('forest_v5_sp_history') || '[]');
     let currentDay = TODAY;
     let dinoReviewOnly = false;
+    let filterRetryOnly = false;
 
-    function saveDB() { localStorage.setItem('forest_v4_vocab', JSON.stringify(db)); }
-    function saveRewards() { localStorage.setItem('forest_v4_rewards', JSON.stringify(rewards)); }
-    function saveSpHistory() { localStorage.setItem('forest_v4_sp_history', JSON.stringify(spHistory)); }
+    const TREASURE_POOL = [
+      { name: 'La Bàn Rêu Xanh', rarity: 'Common', perk: 'Mở đường lối mòn cổ' },
+      { name: 'Ngọc Sương Mai', rarity: 'Common', perk: 'Làm mát trí nhớ từ vựng' },
+      { name: 'Đèn Lồng Đom Đóm', rarity: 'Rare', perk: 'Soi rõ bẫy ngữ pháp' },
+      { name: 'Bùa Hộ Mệnh Gỗ Sồi', rarity: 'Rare', perk: 'Tăng tinh thần chạy marathon' },
+      { name: 'Vương Miện Lá Vàng', rarity: 'Mythic', perk: 'Danh hiệu Chúa Tể Rừng IELTS' },
+      { name: 'Trái Tim Pha Lê Rừng', rarity: 'Mythic', perk: 'Hào quang bứt phá Band 7.5+' }
+    ];
+
+    function saveDB() { localStorage.setItem('forest_v5_vocab', JSON.stringify(db)); }
+    function saveRewards() { localStorage.setItem('forest_v5_rewards', JSON.stringify(rewards)); }
+    function saveSpHistory() { localStorage.setItem('forest_v5_sp_history', JSON.stringify(spHistory)); }
 
     function switchToTab(t) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
-    }
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchToTab(btn.dataset.tab)));
-
-    function fmtDateVN(iso) {
-      const [y, m, d] = iso.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    function getDueWords() {
-      const now = Date.now();
-      return Object.entries(db).flatMap(([day, list]) =>
-        (list || []).filter(w => w.next <= now).map(w => ({ ...w, day }))
-      );
-    }
-
-    function renderCalendar() {
-      const days = Array.from(new Set([TODAY, ...Object.keys(db)])).sort();
-      const strip = document.getElementById('calendar-strip');
-      const now = Date.now();
-      strip.innerHTML = days.map(d => {
-        const hasDue = (db[d] || []).some(w => w.next <= now);
-        return `<button type="button" class="day-chip ${d === currentDay ? 'active' : ''} ${hasDue ? 'due' : ''}" data-d="${d}">${fmtDateVN(d)} (${(db[d] || []).length})</button>`;
-      }).join('');
-      strip.querySelectorAll('.day-chip').forEach(el => el.addEventListener('click', () => {
-        currentDay = el.dataset.d;
-        document.getElementById('new-day-input').value = currentDay;
-        renderVocab();
-      }));
-
-      const dueWords = getDueWords();
-      const dueDays = Array.from(new Set(dueWords.map(w => w.day))).sort();
-      document.getElementById('srs-summary').textContent = dueWords.length
-        ? `Hôm nay (${fmtDateVN(TODAY)}) cần ôn ${dueWords.length} từ thuộc các ngày: ${dueDays.map(fmtDateVN).join(', ')}.`
-        : `Hôm nay (${fmtDateVN(TODAY)}) không có từ nào trễ hạn SRS.`;
-    }
-
-    function renderVocab() {
-      renderCalendar();
-      document.getElementById('day-heading').textContent = `Từ vựng ngày ${fmtDateVN(currentDay)}`;
-      const list = db[currentDay] || [];
-      const now = Date.now();
-      const tbody = document.getElementById('vocab-tbody');
-      tbody.innerHTML = list.length ? list.map(w => {
-        const isDue = w.next <= now;
-        return `
-          <tr>
-            <td><strong>${w.eng}</strong></td>
-            <td>${w.pos || '-'}</td>
-            <td class="muted">${w.ipa || '-'}</td>
-            <td>${w.vi || '-'}</td>
-            <td>
-              ${isDue ? '<span class="badge due">Đến hạn</span>' : '<span class="badge">Đã lên lịch</span>'}
-              <button type="button" class="btn-soft btn-sm srs-ok" data-id="${w.id}" style="margin-left:4px;">+SRS</button>
-            </td>
-            <td><button type="button" class="btn-bad btn-sm del-v" data-id="${w.id}">Xóa</button></td>
-          </tr>
-        `;
-      }).join('') : '<tr><td colspan="6" class="muted">Chưa có từ vựng nào cho ngày này.</td></tr>';
-
-      tbody.querySelectorAll('.srs-ok').forEach(b => b.addEventListener('click', () => {
-        const item = list.find(x => x.id === Number(b.dataset.id));
-        if (!item) return;
-        item.reps += 1;
-        const intervals = [1, 3, 7, 14, 30];
-        item.next = Date.now() + intervals[Math.min(item.reps, intervals.length - 1)] * DAY_MS;
-        saveDB(); renderVocab();
-      }));
-      tbody.querySelectorAll('.del-v').forEach(b => b.addEventListener('click', () => {
-        db[currentDay] = list.filter(x => x.id !== Number(b.dataset.id));
-        saveDB(); renderVocab();
-      }));
-    }
-
-    document.getElementById('new-day-input').value = TODAY;
-    document.getElementById('btn-pick-day').addEventListener('click', () => {
-      const d = document.getElementById('new-day-input').value;
-      if (!d) return;
-      if (!db[d]) db[d] = [];
-      currentDay = d;
-      saveDB(); renderVocab();
-    });
-
-    document.getElementById('btn-add-vocab').addEventListener('click', () => {
-      const eng = document.getElementById('v-eng').value.trim();
-      if (!eng) return alert('Nhập từ tiếng Anh trước nhé!');
-      if (!db[currentDay]) db[currentDay] = [];
-      db[currentDay].unshift({
-        id: Date.now(),
-        eng,
-        pos: document.getElementById('v-pos').value.trim(),
-        ipa: document.getElementById('v-ipa').value.trim(),
-        vi: document.getElementById('v-vi').value.trim(),
-        reps: 0,
-        next: Date.now()
-      });
-      ['v-eng', 'v-pos', 'v-ipa', 'v-vi'].forEach(id => document.getElementById(id).value = '');
-      saveDB(); renderVocab();
-    });
-
-    // Dino Game + Rewards + SRS Review Gate
-    const canvas = document.getElementById('dino-canvas');
-    const ctx = canvas.getContext('2d');
-    const REWARD_GOAL = 5;
-    let clearedInRun = 0;
-    let dinoState = { running: false, pausedForQ: false, score: 0, lives: 3, dinoY: 135, vy: 0, obsX: 880, raf: null };
-
-    function renderRewards() {
-      const el = document.getElementById('reward-history');
-      el.innerHTML = rewards.length
-        ? rewards.map(r => `<span class="badge gold">🏆 ${r.badge} • ${r.score}đ (${r.at})</span>`).join('')
-        : '<span class="muted">Vượt đủ 5 chướng ngại vật từ vựng để mở rương đầu tiên!</span>';
-    }
-
-    function updateDinoHud() {
-      document.getElementById('dino-score').textContent = `Điểm: ${dinoState.score}`;
-      document.getElementById('dino-streak').textContent = `Thử thách: ${clearedInRun}/${REWARD_GOAL}`;
-      document.getElementById('dino-lives').textContent = `Mạng: ${dinoState.lives}`;
-      document.getElementById('dino-mode-label').textContent = dinoReviewOnly
-        ? 'Chế độ: Ôn tập từ vựng SRS đến hạn'
-        : 'Chế độ: Tất cả từ / Lịch đã lưu';
-    }
-
-    function drawDinoScene() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#2e7d32';
-      ctx.fillRect(0, 175, canvas.width, 45);
-      ctx.fillStyle = '#1b4332';
-      ctx.fillRect(0, 175, canvas.width, 5);
-
-      const x = 72;
-      const y = dinoState.dinoY;
-      const step = Math.floor(Date.now() / 110) % 2;
-
-      ctx.fillStyle = '#1b4332';
-      ctx.beginPath();
-      ctx.moveTo(x, y + 18);
-      ctx.lineTo(x - 24, y + 8);
-      ctx.lineTo(x - 18, y + 28);
-      ctx.lineTo(x + 4, y + 32);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillRect(x, y + 6, 34, 26);
-      ctx.fillRect(x + 20, y - 16, 20, 26);
-      ctx.fillRect(x + 20, y - 28, 36, 18);
-      ctx.fillRect(x + 24, y - 12, 24, 5);
-
-      ctx.fillRect(x + 36, y + 14, 10, 4);
-      ctx.fillRect(x + 44, y + 14, 4, 9);
-
-      ctx.fillStyle = '#fffdf7';
-      ctx.fillRect(x + 30, y - 24, 6, 6);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(x + 33, y - 23, 3, 4);
-
-      ctx.fillStyle = '#143326';
-      if (dinoState.dinoY < 134) {
-        ctx.fillRect(x + 8, y + 32, 9, 10);
-        ctx.fillRect(x + 23, y + 29, 9, 10);
-      } else if (step === 0) {
-        ctx.fillRect(x + 7, y + 32, 9, 13);
-        ctx.fillRect(x + 24, y + 32, 9, 7);
-      } else {
-        ctx.fillRect(x + 7, y + 32, 9, 7);
-        ctx.fillRect(x + 24, y + 32, 9, 13);
-      }
-
-      const ox = dinoState.obsX;
-      ctx.fillStyle = '#7c4d25';
-      ctx.fillRect(ox + 10, 140, 14, 36);
-      ctx.fillStyle = '#15803d';
-      ctx.beginPath();
-      ctx.arc(ox + 17, 138, 15, 0, Math.PI * 2);
-      ctx.arc(ox + 7, 145, 10, 0, Math.PI * 2);
-      ctx.arc(ox + 27, 145, 10, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function markWordReviewedInDB(target) {
-      if (!target.day || !db[target.day]) return;
-      const item = db[target.day].find(w => w.id === target.id);
-      if (!item) return;
-      item.reps += 1;
-      const intervals = [1, 3, 7, 14, 30];
-      item.next = Date.now() + intervals[Math.min(item.reps, intervals.length - 1)] * DAY_MS;
-      saveDB();
-      renderVocab();
-    }
-
-    function claimReward() {
-      dinoState.pausedForQ = true;
-      const badge = `Rương Rừng #${rewards.length + 1} (${dinoReviewOnly ? 'SRS' : fmtDateVN(currentDay)})`;
-      rewards.unshift({ badge, score: dinoState.score, at: new Date().toLocaleTimeString('vi-VN') });
-      saveRewards();
-      renderRewards();
-
-      const box = document.getElementById('dino-reward-box');
-      box.style.display = 'block';
-      box.innerHTML = `
-        <strong>🎉 Hoàn thành thử thách! Nhận ${badge}</strong>
-        <div class="muted" style="margin-top:4px;">Em đã vượt đủ ${REWARD_GOAL} từ vựng (Điểm: ${dinoState.score}).</div>
-        <button type="button" class="btn-gold btn-sm" id="btn-next-round" style="margin-top:8px;">Mở rương & chạy tiếp vòng mới</button>
-      `;
-      document.getElementById('btn-next-round').addEventListener('click', () => {
-        clearedInRun = 0;
-        box.style.display = 'none';
-        dinoState.obsX = 920;
-        dinoState.pausedForQ = false;
-        updateDinoHud();
-      });
-    }
-
-    function triggerVocabGate() {
-      dinoState.pausedForQ = true;
-      const dueWords = getDueWords();
-      const allWords = Object.entries(db).flatMap(([day, list]) => (list || []).map(w => ({ ...w, day })));
-      const fallback = [
-        { eng: 'resilient', vi: 'kiên cường' },
-        { eng: 'alleviate', vi: 'giảm bớt' },
-        { eng: 'sustainable', vi: 'bền vững' },
-        { eng: 'ambiguous', vi: 'mơ hồ' }
-      ];
-      const pool = dinoReviewOnly && dueWords.length ? dueWords : (allWords.length >= 2 ? allWords : fallback);
-      const distractPool = allWords.length >= 4 ? allWords : fallback;
-      const target = pool[Math.floor(Math.random() * pool.length)];
-      const choices = [target, ...distractPool.filter(w => w.eng !== target.eng).slice(0, 3)].sort(() => 0.5 - Math.random());
-
-      const box = document.getElementById('dino-question-box');
-      box.style.display = 'block';
-      box.innerHTML = `
-        <strong>${dinoReviewOnly ? '[Ôn SRS]' : '[Thử thách]'} Chọn từ tiếng Anh đúng cho nghĩa: "${target.vi || target.eng}"</strong>
-        ${choices.map(c => `<button type="button" class="opt-btn" data-ans="${c.eng === target.eng}">${c.eng}</button>`).join('')}
-      `;
-      box.querySelectorAll('.opt-btn').forEach(btn => btn.addEventListener('click', () => {
-        box.style.display = 'none';
-        if (btn.dataset.ans === 'true') {
-          dinoState.score += 10;
-          clearedInRun += 1;
-          dinoState.vy = -12;
-          markWordReviewedInDB(target);
-          updateDinoHud();
-          if (clearedInRun >= REWARD_GOAL) {
-            claimReward();
-            return;
-          }
-        } else {
-          dinoState.lives -= 1;
-          if (dinoState.lives <= 0) {
-            dinoState.running = false;
-            alert(`Hết mạng! Điểm của bạn: ${dinoState.score}`);
-          }
-        }
-        dinoState.obsX = 920;
-        dinoState.pausedForQ = false;
-        updateDinoHud();
-      }));
-    }
-
-    function dinoLoop() {
-      if (!dinoState.running) return;
-      if (!dinoState.pausedForQ) {
-        dinoState.obsX -= 5.2;
-        dinoState.dinoY += dinoState.vy;
-        dinoState.vy += 0.65;
-        if (dinoState.dinoY >= 135) { dinoState.dinoY = 135; dinoState.vy = 0; }
-        if (dinoState.obsX <= 122 && dinoState.obsX >= 70 && dinoState.dinoY >= 115) {
-          triggerVocabGate();
-        }
-        if (dinoState.obsX < -40) dinoState.obsX = 920;
-      }
-      drawDinoScene();
-      dinoState.raf = requestAnimationFrame(dinoLoop);
-    }
-
-    function startDinoRun(reviewOnly) {
-      dinoReviewOnly = Boolean(reviewOnly);
-      clearedInRun = 0;
-      cancelAnimationFrame(dinoState.raf);
-      document.getElementById('dino-question-box').style.display = 'none';
-      document.getElementById('dino-reward-box').style.display = 'none';
-      dinoState = { running: true, pausedForQ: false, score: 0, lives: 3, dinoY: 135, vy: 0, obsX: 880, raf: null };
-      updateDinoHud();
-      dinoLoop();
-    }
-
-    document.getElementById('btn-dino-start').addEventListener('click', () => startDinoRun(false));
-    document.getElementById('btn-srs-dino').addEventListener('click', () => {
-      switchToTab('dino');
-      startDinoRun(true);
-    });
-
-    // Speaking Lab + Detailed Criteria Feedback + Upgrade + History
-    let rec = null, chunks = [], isRec = false, hasAudio = false;
-    document.getElementById('btn-rec').addEventListener('click', async () => {
-      const btn = document.getElementById('btn-rec');
-      if (!isRec) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          rec = new MediaRecorder(stream); chunks = [];
-          rec.ondataavailable = e => chunks.push(e.data);
-          rec.onstop = () => {
-            const audio = document.getElementById('sp-audio');
-            audio.src = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
-            audio.style.display = 'block';
-            hasAudio = true;
-            document.getElementById('rec-status').textContent = 'Đã ghi âm xong — bấm Gửi câu đã trả lời để nhận điểm.';
-          };
-          rec.start(); isRec = true; btn.textContent = 'Dừng ghi âm'; btn.classList.add('btn-bad');
-          document.getElementById('rec-status').textContent = 'Đang ghi âm...';
-        } catch { alert('Không truy cập được micro.'); }
-      } else {
-        rec.stop(); isRec = false; btn.textContent = 'Bắt đầu ghi âm'; btn.classList.remove('btn-bad');
-      }
-    });
-
-    document.getElementById('btn-stt').addEventListener('click', () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert('Trình duyệt không hỗ trợ chép lời tự động.');
-      const r = new SR(); r.lang = 'en-US';
-      r.onresult = e => { document.getElementById('sp-notes').value = e.results[0][0].transcript; };
-      r.start();
-    });
-
-    function roundBand(v) {
-      const f = Math.floor(v), d = v - f;
-      return d < 0.25 ? f : d < 0.75 ? f + 0.5 : f + 1;
-    }
-
-    function renderSpHistory() {
-      const tbody = document.getElementById('sp-history-tbody');
-      tbody.innerHTML = spHistory.length ? spHistory.map(item => `
-        <tr>
-          <td class="muted">${item.time}</td>
-          <td><strong>[${item.part}]</strong> ${item.q || '(Chưa ghi câu hỏi)'}</td>
-          <td>${item.fc.toFixed(1)}</td>
-          <td>${item.lr.toFixed(1)}</td>
-          <td>${item.gra.toFixed(1)}</td>
-          <td>${item.pron.toFixed(1)}</td>
-          <td><span class="badge">${item.overall.toFixed(1)}</span></td>
-        </tr>
-      `).join('') : '<tr><td colspan="7" class="muted">Chưa có lần trả lời nào được lưu.</td></tr>';
-    }
-
-    document.getElementById('btn-submit-sp').addEventListener('click', () => {
-      const part = document.getElementById('sp-part').value;
-      const q = document.getElementById('sp-question').value.trim();
-      const txt = document.getElementById('sp-notes').value.trim();
-      if (!q && !hasAudio && !txt) {
-        return alert('Hãy đặt câu hỏi hoặc ghi âm/nhập câu trả lời trước khi gửi nhé!');
-      }
-
-      const words = txt ? txt.split(/\s+/).filter(Boolean) : [];
-      const wc = words.length;
-      const lower = txt.toLowerCase();
-      const uniqueRatio = wc ? new Set(words.map(w => w.toLowerCase().replace(/[^a-z']/g, ''))).size / wc : 0;
-
-      const fillers = (lower.match(/\b(um+|uh+|er+|like|you know|basically)\b/g) || []).length;
-      const connectors = (lower.match(/\b(however|therefore|although|moreover|consequently|furthermore|because|whereas)\b/g) || []).length;
-      const basicSlop = (lower.match(/\b(good|bad|nice|thing|things|very)\b/g) || []).length;
-      const complexClauses = (lower.match(/\b(which|who|whom|whose|although|even though|if|when|while)\b/g) || []).length;
-
-      const strictRules = [
-        [/\byesterday\b.*\b(go|eat|see|meet|have|make|do|buy)\b/i, 'Sai thì sau "yesterday" (chưa chia quá khứ đơn).'],
-        [/\b(he|she|it)\s+(go|like|have|do|make|want|need|play)\b/i, 'Thiếu chia động từ số ít (-s/-es/irregular).'],
-        [/\bpeople\s+is\b/i, '"people" là số nhiều → phải dùng "people are".'],
-        [/\bi\s+am\s+agree\b/i, 'Dư trợ động từ → chỉ dùng "I agree".'],
-        [/\bmore\s+(better|easier|worse|faster)\b/i, 'So sánh kép không chuẩn IELTS.']
-      ];
-      const grammarHits = strictRules.filter(([r]) => r.test(txt)).map(([, msg]) => msg);
-
-      let fc = 5.0;
-      if (wc === 0) fc = hasAudio ? 4.5 : 4.0;
-      else {
-        if (wc >= 55) fc += 1.5;
-        else if (wc >= 35) fc += 1.0;
-        else if (wc < 20) fc -= 1.0;
-        fc += Math.min(1.0, connectors * 0.35);
-        fc -= Math.min(1.5, fillers * 0.25);
-      }
-      fc = Math.max(4.0, Math.min(8.5, roundBand(fc)));
-
-      let lr = 5.0;
-      if (wc === 0) lr = 4.5;
-      else {
-        if (uniqueRatio >= 0.75 && wc >= 25) lr += 1.0;
-        else if (uniqueRatio < 0.5) lr -= 0.5;
-        lr -= Math.min(1.5, basicSlop * 0.25);
-      }
-      lr = Math.max(4.0, Math.min(8.5, roundBand(lr)));
-
-      let gra = 5.5;
-      if (wc === 0) gra = 4.5;
-      else {
-        gra += Math.min(1.0, complexClauses * 0.35);
-        gra -= grammarHits.length * 0.75;
-      }
-      gra = Math.max(4.0, Math.min(8.5, roundBand(gra)));
-
-      let pron = hasAudio ? 5.5 : 4.5;
-      if (hasAudio && wc >= 30 && grammarHits.length === 0) pron = 6.5;
-      pron = Math.max(4.0, Math.min(8.5, roundBand(pron)));
-
-      const overall = roundBand((fc + lr + gra + pron) / 4);
-
-      const fcDetail = wc === 0
-        ? 'Chưa có bản chép lời để đánh giá độ dài và liên kết ý; examiner chỉ dựa vào sự tồn tại của bản ghi âm.'
-        : `Bài có ${wc} từ, ${connectors} từ nối, ${fillers} từ đệm. ${wc < 30 ? 'Quá ngắn, dễ bị ngắt mạch.' : 'Độ dài đủ để triển khai ý.'}`;
-      const lrDetail = wc === 0
-        ? 'Thiếu dữ liệu từ vựng; cần chép lại câu trả lời để kiểm tra độ đa dạng từ.'
-        : `Tỷ lệ từ không lặp ${Math.round(uniqueRatio * 100)}%, gặp ${basicSlop} từ quá cơ bản (good/bad/nice/thing/very).`;
-      const graDetail = grammarHits.length
-        ? `Phát hiện ${grammarHits.length} lỗi: ${grammarHits.join(' ')}`
-        : `Chưa thấy lỗi lớn trong bộ quét; có ${complexClauses} mệnh đề phụ.`;
-      const pronDetail = hasAudio
-        ? 'Đã có file ghi âm; cần tự nghe lại trọng âm từ đa âm tiết và âm gió cuối (-s/-ed).'
-        : 'Không có file ghi âm nên bị kéo điểm đánh giá.';
-
-      const upgradedText = txt
-        ? `From my perspective, ${txt.replace(/\bvery good\b/gi, 'particularly beneficial').replace(/\bvery bad\b/gi, 'quite detrimental').replace(/\bi am agree\b/gi, 'I strongly agree').replace(/\bpeople is\b/gi, 'people are')}`
-        : `From my perspective, regarding "${q || 'this topic'}", I would give a direct answer first, support it with a concrete example from my own experience, and wrap up with a concise conclusion.`;
-
-      const weakest = [
-        ['Fluency & Coherence', fc],
-        ['Lexical Resource', lr],
-        ['Grammatical Range & Accuracy', gra],
-        ['Pronunciation', pron]
-      ].sort((a, b) => a[1] - b[1])[0];
-
-      document.getElementById('sp-report').style.display = 'block';
-      document.getElementById('sp-overall').textContent = overall.toFixed(1);
-      document.getElementById('sp-criteria').innerHTML = [
-        ['Fluency & Coherence', fc, fcDetail],
-        ['Lexical Resource', lr, lrDetail],
-        ['Grammatical Range & Accuracy', gra, graDetail],
-        ['Pronunciation', pron, pronDetail]
-      ].map(([name, sc, tip]) => `
-        <div class="score-box">
-          <strong>${name}</strong>
-          <div class="score-num" style="color:${sc < 6 ? '#be123c' : '#15803d'}">${sc.toFixed(1)}</div>
-          <div class="muted">${tip}</div>
-        </div>
-      `).join('');
-
-      document.getElementById('sp-upgrade').innerHTML = `<strong>✨ Câu trả lời nâng cao tham khảo:</strong><div style="margin-top:4px;">"${upgradedText}"</div>`;
-      document.getElementById('sp-comment').textContent =
-        `[Examiner strict] ${part} — "${q || 'Chưa ghi câu hỏi'}". Overall ${overall.toFixed(1)} phản ánh mức độ đáp ứng hiện tại.`;
-      document.getElementById('sp-improve').textContent =
-        `Ưu tiên kéo ${weakest[0]} (${weakest[1].toFixed(1)}). Giảm từ đệm, thay từ đơn giản bằng từ trong lịch SRS và luôn đính kèm bản ghi âm.`;
-
-      spHistory.unshift({
-        time: new Date().toLocaleString('vi-VN'),
-        part, q, fc, lr, gra, pron, overall
-      });
-      spHistory = spHistory.slice(0, 20);
-      saveSpHistory();
-      renderSpHistory();
-    });
-
-    drawDinoScene();
-    updateDinoHud();
-    renderRewards();
-    renderVocab();
-    renderSpHistory();
-  </script>
-</body>
-</html>
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-'

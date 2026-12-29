@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Forest Treasure — v14</title>
+  <title>IELTS Forest Treasure — v15</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -151,6 +151,12 @@
     .score-box { background: #f3faf2; border: 2px solid #c3e0c0; border-radius: 18px; padding: 12px; }
     .score-num { font-family: 'Fredoka', sans-serif; font-size: 1.5rem; color: var(--ok); }
     .transcript-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 16px; padding: 12px; margin-top: 10px; }
+    .pron-fix-box { background: #fff1f2; border: 2px solid #fecdd3; border-radius: 18px; padding: 14px; margin-top: 12px; }
+    .pron-item {
+      background: #fff; border: 1.5px solid #fda4af; border-radius: 14px;
+      padding: 10px 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
     .upgrade-box { background: #fffbeb; border: 2.5px solid #fcd34d; border-radius: 18px; padding: 14px; margin-top: 12px; }
     .muted { color: var(--muted); font-size: 0.9rem; }
   </style>
@@ -158,7 +164,7 @@
 <body>
   <header>
     <h1>IELTS Forest Treasure</h1>
-    <p>Chuỗi ngày tưới hoa Vocab • T-Rex Thử Thách • Speaking Lab (IELTS Fair)</p>
+    <p>Chuỗi ngày tưới hoa Vocab • T-Rex Thử Thách • Speaking Lab (Strict + Sửa Phát Âm)</p>
   </header>
 
   <div class="wrap">
@@ -274,7 +280,7 @@
         </div>
         <div class="row" style="margin-bottom:10px;">
           <button type="button" class="btn-wood btn-sm" id="btn-rec">Bắt đầu ghi âm + Live Sub</button>
-          <button type="button" class="btn-gold btn-sm" id="btn-fill-demo">Điền ví dụ test (có lỗi IF)</button>
+          <button type="button" class="btn-gold btn-sm" id="btn-fill-demo">Điền ví dụ test (lỗi IF + phát âm)</button>
           <span class="muted" id="rec-status">Chưa ghi âm</span>
         </div>
         <audio id="sp-audio" controls style="width:100%; margin-bottom:10px; display:none;"></audio>
@@ -295,12 +301,13 @@
       </div>
 
       <div class="card" id="sp-report" style="display:none;">
-        <h3>Bảng điểm IELTS Speaking (Fair Rubric)</h3>
+        <h3>Bảng điểm IELTS Speaking (Strict Rubric)</h3>
         <div style="font-family:'Fredoka',sans-serif; font-size:1.5rem; color:#1b4332; margin-bottom:10px;">
-          Overall Band: <span id="sp-overall">6.0</span>
+          Overall Band: <span id="sp-overall">5.0</span>
         </div>
         <div class="score-grid" id="sp-criteria"></div>
         <div class="transcript-box" id="sp-transcript"></div>
+        <div class="pron-fix-box" id="sp-pron-fixes"></div>
         <div class="upgrade-box" id="sp-upgrade"></div>
         <div style="margin-top:12px;">
           <strong>Nhận xét tổng quan:</strong>
@@ -356,11 +363,11 @@
       { id: 106, eng: 'pragmatic', pos: 'adj', ipa: '/præɡˈmæt.ɪk/', vi: 'thực tế, thực dụng', reps: 0, next: Date.now() }
     ];
 
-    let db = JSON.parse(localStorage.getItem('forest_v14_vocab') || 'null');
+    let db = JSON.parse(localStorage.getItem('forest_v15_vocab') || 'null');
     if (!db) db = { [TODAY]: [...STARTER_WORDS] };
     if (!db[TODAY]) db[TODAY] = [];
 
-    let streakData = JSON.parse(localStorage.getItem('forest_v14_streak') || 'null');
+    let streakData = JSON.parse(localStorage.getItem('forest_v15_streak') || 'null');
     if (!streakData) {
       streakData = { days: 1, waters: 1, lastCheckIn: TODAY, wateredToday: true };
     } else if (streakData.lastCheckIn !== TODAY) {
@@ -371,11 +378,11 @@
       streakData.waters += 1;
       streakData.lastCheckIn = TODAY;
       streakData.wateredToday = true;
-      localStorage.setItem('forest_v14_streak', JSON.stringify(streakData));
+      localStorage.setItem('forest_v15_streak', JSON.stringify(streakData));
     }
 
-    let rewards = JSON.parse(localStorage.getItem('forest_v14_rewards') || '[]');
-    let spHistory = JSON.parse(localStorage.getItem('forest_v14_sp_history') || '[]');
+    let rewards = JSON.parse(localStorage.getItem('forest_v15_rewards') || '[]');
+    let spHistory = JSON.parse(localStorage.getItem('forest_v15_sp_history') || '[]');
     let currentDay = TODAY;
     let dinoReviewOnly = false;
     let filterRetryOnly = false;
@@ -389,10 +396,10 @@
       { name: 'Trái Tim Pha Lê Rừng', rarity: 'Mythic', perk: 'Hào quang bứt phá Band 7.5+' }
     ];
 
-    function saveDB() { localStorage.setItem('forest_v14_vocab', JSON.stringify(db)); }
-    function saveStreak() { localStorage.setItem('forest_v14_streak', JSON.stringify(streakData)); }
-    function saveRewards() { localStorage.setItem('forest_v14_rewards', JSON.stringify(rewards)); }
-    function saveSpHistory() { localStorage.setItem('forest_v14_sp_history', JSON.stringify(spHistory)); }
+    function saveDB() { localStorage.setItem('forest_v15_vocab', JSON.stringify(db)); }
+    function saveStreak() { localStorage.setItem('forest_v15_streak', JSON.stringify(streakData)); }
+    function saveRewards() { localStorage.setItem('forest_v15_rewards', JSON.stringify(rewards)); }
+    function saveSpHistory() { localStorage.setItem('forest_v15_sp_history', JSON.stringify(spHistory)); }
 
     function getFlowerStage(waters) {
       if (waters >= 10) return { icon: '🌻✨', name: 'Hoa kho báu tỏa sáng', desc: 'Bông hoa đã nở rực rỡ nhất! Tiếp tục giữ chuỗi mỗi ngày.' };
@@ -733,9 +740,17 @@
       }
     });
 
-    // Speaking Lab + Live Subtitles + Fair IELTS Band Rounding
+    // Speaking Lab + Live Subtitles + Strict IELTS + Pronunciation Fixes
     let rec = null, chunks = [], isRec = false, hasAudio = false;
     let recognition = null, finalTranscript = '';
+
+    function speakWord(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }
 
     function startLiveSubtitles() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -761,9 +776,7 @@
         document.getElementById('sp-notes').value = (finalTranscript + (interim ? ' ' + interim : '')).trim();
       };
       recognition.onerror = () => {};
-      recognition.onend = () => {
-        if (isRec) { try { recognition.start(); } catch {} }
-      };
+      recognition.onend = () => { if (isRec) { try { recognition.start(); } catch {} } };
       try { recognition.start(); } catch {}
     }
 
@@ -801,7 +814,7 @@
     document.getElementById('btn-fill-demo').addEventListener('click', () => {
       document.getElementById('sp-part').value = 'Part 3';
       document.getElementById('sp-question').value = 'How has urban life changed in recent years?';
-      finalTranscript = 'Yesterday I go to the city center and um people is very good at using apps, like very bad traffic is still there.';
+      finalTranscript = 'Yesterday I go to the city center and um think about walk in the park, people is very good at using apps.';
       document.getElementById('live-final').textContent = finalTranscript;
       document.getElementById('sp-notes').value = finalTranscript;
     });
@@ -819,12 +832,31 @@
     });
 
     function ieltsRound(v) {
-      const clamped = Math.max(4.0, Math.min(8.5, v));
+      const clamped = Math.max(3.5, Math.min(8.5, v));
       const f = Math.floor(clamped);
       const d = clamped - f;
       if (d < 0.25) return f;
       if (d < 0.75) return f + 0.5;
       return f + 1.0;
+    }
+
+    const PRON_RULES = [
+      { re: /\bthink\b/i, word: 'think', ipa: '/θɪŋk/', tip: 'Đặt đầu lưỡi giữa 2 răng, thổi hơi vô thanh (không đọc thành "sink" hay "tink").' },
+      { re: /\b(they|this|that|there|their)\b/i, word: 'they / this / there', ipa: '/ðeɪ / ðɪs / ðeər/', tip: 'Âm /ð/ rung thanh quản, không đọc thành /d/ hoặc /z/.' },
+      { re: /\bwalk\b/i, word: 'walk', ipa: '/wɔːk/', tip: 'Âm /ɔː/ tròn môi, không đọc giống "work" /wɜːrk/.' },
+      { re: /\bwork\b/i, word: 'work', ipa: '/wɜːrk/', tip: 'Âm /ɜːr/ cong lưỡi, phân biệt rõ với "walk".' },
+      { re: /\b(live|leave)\b/i, word: 'live vs leave', ipa: '/lɪv/ vs /liːv/', tip: 'Phân biệt nguyên âm ngắn /ɪ/ (live) và dài /iː/ (leave).' },
+      { re: /\b(sheet|beach)\b/i, word: 'sheet / beach', ipa: '/ʃiːt/ /biːtʃ/', tip: 'Chú ý âm gió /ʃ/ và /tʃ/, giữ nguyên âm dài rõ ràng.' },
+      { re: /\b(ed|worked|changed|lived)\b/i, word: 'đuôi -ed', ipa: '/t/ • /d/ • /ɪd/', tip: 'Bật rõ âm cuối theo phụ âm trước đó thay vì nuốt mất.' }
+    ];
+
+    function detectPronFixes(txt) {
+      if (!txt) return [];
+      const found = PRON_RULES.filter(r => r.re.test(txt));
+      if (!found.length && txt.split(/\s+/).length < 25) {
+        return [{ word: 'Độ dài câu nói', ipa: 'Intonation & Stress', tip: 'Nói dài hơn (40–70 từ) để hệ thống bắt đủ trọng âm câu và âm cuối.' }];
+      }
+      return found;
     }
 
     function renderSpHistory() {
@@ -910,39 +942,41 @@
       ];
       const grammarHits = strictRules.filter(([r]) => r.test(txt)).map(([, m]) => m);
 
-      let fc = 5.5;
-      if (wc === 0) fc = hasAudio ? 5.0 : 4.5;
+      // Chấm chặt nhưng vẫn giữ nửa band chuẩn IELTS
+      let fc = 5.0;
+      if (wc === 0) fc = hasAudio ? 4.5 : 4.0;
       else {
-        if (wc >= 60) fc += 1.5;
-        else if (wc >= 35) fc += 1.0;
-        else if (wc < 20) fc -= 0.5;
-        fc += Math.min(1.0, connectors * 0.35);
-        if (fillers >= 3) fc -= Math.min(1.0, (fillers - 2) * 0.25);
+        if (wc >= 65) fc += 1.5;
+        else if (wc >= 40) fc += 0.75;
+        else if (wc < 25) fc -= 0.75;
+        fc += Math.min(0.75, connectors * 0.3);
+        fc -= Math.min(1.5, fillers * 0.35);
       }
       fc = ieltsRound(fc);
 
-      let lr = 5.5;
-      if (wc === 0) lr = 5.0;
+      let lr = 5.0;
+      if (wc === 0) lr = 4.5;
       else {
-        if (uniqueRatio >= 0.72 && wc >= 25) lr += 1.0;
-        else if (uniqueRatio < 0.48) lr -= 0.5;
-        lr -= Math.min(1.0, basicSlop * 0.25);
+        if (uniqueRatio >= 0.76 && wc >= 35) lr += 1.0;
+        else if (uniqueRatio < 0.55) lr -= 0.5;
+        lr -= Math.min(1.5, basicSlop * 0.35);
       }
       lr = ieltsRound(lr);
 
-      let gra = 5.5;
-      if (wc === 0) gra = 4.5;
+      let gra = 5.25;
+      if (wc === 0) gra = 4.0;
       else {
-        gra += Math.min(1.25, complexClauses * 0.35);
-        gra -= grammarHits.length * 0.5;
-        if (wc < 15) gra -= 0.5;
+        gra += Math.min(1.0, complexClauses * 0.3);
+        gra -= grammarHits.length * 0.75;
+        if (wc < 20) gra -= 0.5;
       }
       gra = ieltsRound(gra);
 
-      let pron = hasAudio ? 6.0 : 5.0;
-      if (hasAudio && wc >= 35 && grammarHits.length <= 1 && fillers <= 2) pron = 6.5;
-      if (hasAudio && wc >= 60 && grammarHits.length === 0 && fillers <= 1) pron = 7.0;
-      if (!hasAudio && pron > 5.5) pron = 5.5;
+      const pronFixes = detectPronFixes(txt);
+      let pron = hasAudio ? 5.75 : 4.5;
+      if (hasAudio && wc >= 45 && grammarHits.length === 0 && fillers <= 1 && pronFixes.length <= 1) pron = 6.5;
+      pron -= Math.min(1.0, pronFixes.length * 0.25);
+      if (!hasAudio && pron > 5.0) pron = 5.0;
       pron = ieltsRound(pron);
 
       const overall = ieltsRound((fc + lr + gra + pron) / 4);
@@ -957,21 +991,40 @@
       document.getElementById('sp-report').style.display = 'block';
       document.getElementById('sp-overall').textContent = overall.toFixed(1);
       document.getElementById('sp-criteria').innerHTML = [
-        ['Fluency & Coherence', fc, `${wc} từ, ${connectors} liên kết, ${fillers} filler. ${wc < 35 ? 'Nói thêm ý để đủ độ dài.' : 'Mạch ý khá rõ.'}`],
-        ['Lexical Resource', lr, `Đa dạng ${Math.round(uniqueRatio * 100)}%, ${basicSlop} từ sơ cấp. ${basicSlop > 0 ? 'Thay good/bad/very bằng collocation.' : 'Từ vựng ổn.'}`],
-        ['Grammatical Range & Accuracy', gra, `${complexClauses} mệnh đề phụ. ${grammarHits.length ? grammarHits.join(' ') : 'Chưa thấy lỗi lớn.'}`],
-        ['Pronunciation', pron, hasAudio ? 'Có ghi âm; chú ý trọng âm & nối âm.' : 'Chưa có ghi âm (trần 5.5).']
+        ['Fluency & Coherence', fc, `${wc} từ, ${connectors} liên kết, ${fillers} filler. ${wc < 40 ? 'Cần nói dài & mạch lạc hơn.' : 'Có độ trôi chảy.'}`],
+        ['Lexical Resource', lr, `Đa dạng ${Math.round(uniqueRatio * 100)}%, ${basicSlop} từ sơ cấp. ${basicSlop > 0 ? 'Thay good/bad/very.' : 'Từ vựng khá.'}`],
+        ['Grammatical Range & Accuracy', gra, `${complexClauses} mệnh đề phụ. ${grammarHits.length ? grammarHits.join(' ') : 'Chưa thấy lỗi cứng.'}`],
+        ['Pronunciation', pron, hasAudio ? `${pronFixes.length} điểm phát âm cần sửa.` : 'Chưa có ghi âm (trần 5.0).']
       ].map(([name, sc, tip]) => `
         <div class="score-box"><strong>${name}</strong><div class="score-num" style="color:${sc < 6 ? '#be123c' : '#15803d'}">${sc.toFixed(1)}</div><div class="muted">${tip}</div></div>
       `).join('');
 
       document.getElementById('sp-transcript').innerHTML = `<strong>🎬 Sub / Transcript tiếng Anh:</strong><div style="margin-top:4px;">"${transcriptView}"</div>`;
+
+      const pronBox = document.getElementById('sp-pron-fixes');
+      pronBox.innerHTML = `
+        <strong>🔊 Sửa phát âm cần luyện lại:</strong>
+        ${pronFixes.length ? pronFixes.map((pf, idx) => `
+          <div class="pron-item">
+            <div>
+              <strong>${pf.word}</strong> <span class="badge water">${pf.ipa}</span>
+              <div class="muted" style="margin-top:2px;">${pf.tip}</div>
+            </div>
+            <button type="button" class="btn-soft btn-sm btn-speak" data-idx="${idx}">Nghe mẫu</button>
+          </div>
+        `).join('') : '<div class="muted" style="margin-top:4px;">Chưa phát hiện lỗi phát âm điển hình trong transcript.</div>'}
+      `;
+      pronBox.querySelectorAll('.btn-speak').forEach(b => b.addEventListener('click', () => {
+        const pf = pronFixes[Number(b.dataset.idx)];
+        if (pf) speakWord(pf.word.replace(/\s+vs\s+/i, ' '));
+      }));
+
       document.getElementById('sp-upgrade').innerHTML = `
         <strong>✨ Cách nâng cao câu trả lời (Band 7.0+):</strong>
         <div style="margin-top:4px;">"${upgradedText}"</div>
         <div class="muted" style="margin-top:6px;">Gợi ý mở rộng: Nêu 1 ví dụ thực tế (số liệu/tình huống) + 1 câu kết luận nêu hệ quả lâu dài.</div>
       `;
-      document.getElementById('sp-comment').textContent = `[IELTS Fair] ${part} — "${q || 'Chưa ghi câu hỏi'}". Overall ${overall.toFixed(1)}.`;
+      document.getElementById('sp-comment').textContent = `[IELTS Strict] ${part} — "${q || 'Chưa ghi câu hỏi'}". Overall ${overall.toFixed(1)}.`;
       document.getElementById('sp-improve').textContent = `Ưu tiên kéo ${weakest[0]} (${weakest[1].toFixed(1)}). Nếu chưa ưng ý, bấm "Luyện lại" hoặc "Nạp lại" ở bảng lịch sử bên dưới.`;
 
       spHistory.unshift({

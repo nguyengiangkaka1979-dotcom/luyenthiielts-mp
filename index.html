@@ -251,7 +251,6 @@
 
     function saveDB() { localStorage.setItem('forest_v3_vocab', JSON.stringify(db)); }
 
-    // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const t = btn.dataset.tab;
@@ -360,19 +359,59 @@
 
     function drawDinoScene() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
       ctx.fillStyle = '#2e7d32';
       ctx.fillRect(0, 175, canvas.width, 45);
-      // Khủng long
       ctx.fillStyle = '#1b4332';
-      ctx.fillRect(80, dinoState.dinoY, 44, 40);
-      ctx.fillRect(104, dinoState.dinoY - 16, 22, 18);
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(118, dinoState.dinoY - 12, 5, 5);
-      // Chướng ngại vật (rương/cây bụi)
+      ctx.fillRect(0, 175, canvas.width, 5);
+
+      const x = 72;
+      const y = dinoState.dinoY;
+      const step = Math.floor(Date.now() / 110) % 2;
+
+      ctx.fillStyle = '#1b4332';
+      ctx.beginPath();
+      ctx.moveTo(x, y + 18);
+      ctx.lineTo(x - 24, y + 8);
+      ctx.lineTo(x - 18, y + 28);
+      ctx.lineTo(x + 4, y + 32);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillRect(x, y + 6, 34, 26);
+      ctx.fillRect(x + 20, y - 16, 20, 26);
+      ctx.fillRect(x + 20, y - 28, 36, 18);
+      ctx.fillRect(x + 24, y - 12, 24, 5);
+
+      ctx.fillRect(x + 36, y + 14, 10, 4);
+      ctx.fillRect(x + 44, y + 14, 4, 9);
+
+      ctx.fillStyle = '#fffdf7';
+      ctx.fillRect(x + 30, y - 24, 6, 6);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x + 33, y - 23, 3, 4);
+
+      ctx.fillStyle = '#143326';
+      if (dinoState.dinoY < 134) {
+        ctx.fillRect(x + 8, y + 32, 9, 10);
+        ctx.fillRect(x + 23, y + 29, 9, 10);
+      } else if (step === 0) {
+        ctx.fillRect(x + 7, y + 32, 9, 13);
+        ctx.fillRect(x + 24, y + 32, 9, 7);
+      } else {
+        ctx.fillRect(x + 7, y + 32, 9, 7);
+        ctx.fillRect(x + 24, y + 32, 9, 13);
+      }
+
+      const ox = dinoState.obsX;
       ctx.fillStyle = '#7c4d25';
-      ctx.fillRect(dinoState.obsX, 142, 34, 34);
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(dinoState.obsX + 6, 150, 22, 8);
+      ctx.fillRect(ox + 10, 140, 14, 36);
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath();
+      ctx.arc(ox + 17, 138, 15, 0, Math.PI * 2);
+      ctx.arc(ox + 7, 145, 10, 0, Math.PI * 2);
+      ctx.arc(ox + 27, 145, 10, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     function triggerVocabGate() {
@@ -396,7 +435,7 @@
         box.style.display = 'none';
         if (btn.dataset.ans === 'true') {
           dinoState.score += 10;
-          dinoState.vy = -12; // nhảy qua
+          dinoState.vy = -12;
         } else {
           dinoState.lives -= 1;
           if (dinoState.lives <= 0) {
@@ -473,36 +512,93 @@
 
     document.getElementById('btn-submit-sp').addEventListener('click', () => {
       const q = document.getElementById('sp-question').value.trim();
-      if (!q && !hasAudio && !document.getElementById('sp-notes').value.trim()) {
+      const txt = document.getElementById('sp-notes').value.trim();
+      if (!q && !hasAudio && !txt) {
         return alert('Hãy đặt câu hỏi hoặc ghi âm/nhập câu trả lời trước khi gửi nhé!');
       }
-      const txt = document.getElementById('sp-notes').value.trim();
-      const wc = txt ? txt.split(/\s+/).length : 0;
-      const fc = wc >= 35 ? 6.5 : wc >= 15 ? 6.0 : (hasAudio ? 5.5 : 5.0);
-      const lr = /\b(however|therefore|although|moreover|resilient|sustainable)\b/i.test(txt) ? 6.5 : 6.0;
-      const gra = /\b(which|who|because|if)\b/i.test(txt) ? 6.5 : 5.5;
-      const pron = hasAudio ? 6.0 : 5.5;
+
+      const words = txt ? txt.split(/\s+/).filter(Boolean) : [];
+      const wc = words.length;
+      const lower = txt.toLowerCase();
+      const uniqueRatio = wc ? new Set(words.map(w => w.toLowerCase().replace(/[^a-z']/g, ''))).size / wc : 0;
+
+      const fillers = (lower.match(/\b(um+|uh+|er+|like|you know|basically)\b/g) || []).length;
+      const connectors = (lower.match(/\b(however|therefore|although|moreover|consequently|furthermore|because|whereas)\b/g) || []).length;
+      const basicSlop = (lower.match(/\b(good|bad|nice|thing|things|very)\b/g) || []).length;
+      const complexClauses = (lower.match(/\b(which|who|whom|whose|although|even though|if|when|while)\b/g) || []).length;
+
+      const strictRules = [
+        [/\byesterday\b.*\b(go|eat|see|meet|have|make|do|buy)\b/i, 'Sai thì sau "yesterday" (chưa chia quá khứ đơn).'],
+        [/\b(he|she|it)\s+(go|like|have|do|make|want|need|play)\b/i, 'Thiếu chia động từ số ít (-s/-es/irregular).'],
+        [/\bpeople\s+is\b/i, '"people" là số nhiều → phải dùng "people are".'],
+        [/\bi\s+am\s+agree\b/i, 'Dư trợ động từ → chỉ dùng "I agree".'],
+        [/\bmore\s+(better|easier|worse|faster)\b/i, 'So sánh kép không chuẩn IELTS.']
+      ];
+      const grammarHits = strictRules.filter(([r]) => r.test(txt)).map(([, msg]) => msg);
+
+      let fc = 5.0;
+      if (wc === 0) fc = hasAudio ? 4.5 : 4.0;
+      else {
+        if (wc >= 55) fc += 1.5;
+        else if (wc >= 35) fc += 1.0;
+        else if (wc < 20) fc -= 1.0;
+        fc += Math.min(1.0, connectors * 0.35);
+        fc -= Math.min(1.5, fillers * 0.25);
+      }
+      fc = Math.max(4.0, Math.min(8.5, roundBand(fc)));
+
+      let lr = 5.0;
+      if (wc === 0) lr = 4.5;
+      else {
+        if (uniqueRatio >= 0.75 && wc >= 25) lr += 1.0;
+        else if (uniqueRatio < 0.5) lr -= 0.5;
+        lr -= Math.min(1.5, basicSlop * 0.25);
+      }
+      lr = Math.max(4.0, Math.min(8.5, roundBand(lr)));
+
+      let gra = 5.5;
+      if (wc === 0) gra = 4.5;
+      else {
+        gra += Math.min(1.0, complexClauses * 0.35);
+        gra -= grammarHits.length * 0.75;
+      }
+      gra = Math.max(4.0, Math.min(8.5, roundBand(gra)));
+
+      let pron = hasAudio ? 5.5 : 4.5;
+      if (hasAudio && wc >= 30 && grammarHits.length === 0) pron = 6.5;
+      pron = Math.max(4.0, Math.min(8.5, roundBand(pron)));
+
       const overall = roundBand((fc + lr + gra + pron) / 4);
+
+      const weakest = [
+        ['Fluency & Coherence', fc],
+        ['Lexical Resource', lr],
+        ['Grammatical Range & Accuracy', gra],
+        ['Pronunciation', pron]
+      ].sort((a, b) => a[1] - b[1])[0];
 
       document.getElementById('sp-report').style.display = 'block';
       document.getElementById('sp-overall').textContent = overall.toFixed(1);
       document.getElementById('sp-criteria').innerHTML = [
-        ['Fluency & Coherence', fc, 'Nói liền mạch, hạn chế ngập ngừng quá lâu.'],
-        ['Lexical Resource', lr, 'Lồng thêm từ vựng từ lịch ngày SRS để tăng độ tự nhiên.'],
-        ['Grammatical Range & Accuracy', gra, 'Kiểm soát thì động từ và thêm mệnh đề phụ.'],
-        ['Pronunciation', pron, 'Nghe lại bản ghi âm để chỉnh trọng âm & âm cuối.']
+        ['Fluency & Coherence', fc, `${wc} từ, ${connectors} từ nối, ${fillers} từ đệm. Thiếu phát triển ý sẽ bị chặn band.`],
+        ['Lexical Resource', lr, `Độ đa dạng từ ${Math.round(uniqueRatio * 100)}%, ${basicSlop} từ quá cơ bản (good/bad/nice/thing/very).`],
+        ['Grammatical Range & Accuracy', gra, `${grammarHits.length} lỗi bắt được, ${complexClauses} mệnh đề phụ.`],
+        ['Pronunciation', pron, hasAudio ? 'Có file ghi âm để đối chiếu âm cuối & trọng âm.' : 'Thiếu file ghi âm nên bị kéo điểm đánh giá.']
       ].map(([name, sc, tip]) => `
         <div class="score-box">
           <strong>${name}</strong>
-          <div class="score-num">${sc.toFixed(1)}</div>
+          <div class="score-num" style="color:${sc < 6 ? '#be123c' : '#15803d'}">${sc.toFixed(1)}</div>
           <div class="muted">${tip}</div>
         </div>
       `).join('');
 
       document.getElementById('sp-comment').textContent =
-        `Câu hỏi [${document.getElementById('sp-part').value}]: "${q || 'Chưa ghi câu hỏi'}". ${hasAudio ? 'Đã có bản ghi âm để tự đối chiếu.' : 'Chưa có bản ghi âm, điểm Pronunciation đang ở mức ước tính.'}`;
+        `[Examiner strict] Câu hỏi [${document.getElementById('sp-part').value}]: "${q || 'Chưa ghi'}". ` +
+        (grammarHits.length ? `Lỗi cần sửa: ${grammarHits.join(' ')}` : 'Chưa thấy lỗi ngữ pháp lớn trong bộ quét, nhưng hãy kiểm tra lại độ dài & độ chính xác thực tế.');
+
       document.getElementById('sp-improve').textContent =
-        'Trả lời theo khung 3 bước (Direct answer → Reason/Example → Mini conclusion), nghe lại audio và tự soi 1 lỗi thì/chia động từ lặp lại.';
+        `Tiêu chí kéo điểm thấp nhất hiện tại là ${weakest[0]} (${weakest[1].toFixed(1)}). ` +
+        `Nói tối thiểu 45–60s (khoảng 60–90 từ), cắt từ đệm, thay từ đơn giản bằng collocation từ lịch SRS và luôn đính kèm bản ghi âm.`;
     });
 
     drawDinoScene();

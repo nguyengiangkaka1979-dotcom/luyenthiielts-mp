@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Forest Treasure — v10</title>
+  <title>IELTS Forest Treasure — v11</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -81,6 +81,19 @@
     .btn-sm { padding: 6px 10px; font-size: 0.83rem; border-radius: 12px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
+    .streak-hero {
+      background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 100%);
+      border: 2.5px solid #86efac; border-radius: 20px; padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .flower-visual {
+      font-size: 2.6rem; line-height: 1; background: #fff; border: 2px solid #bbf7d0;
+      border-radius: 18px; padding: 10px 14px; text-align: center; min-width: 82px;
+    }
+    .water-bar { width: 100%; height: 12px; background: #dcfce7; border-radius: 999px; overflow: hidden; border: 1px solid #86efac; margin-top: 6px; }
+    .water-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #ec4899); transition: width 0.25s ease; }
+
     .reminder-box {
       background: #fffbeb; border: 2.5px solid #fcd34d; border-radius: 18px;
       padding: 12px 14px; margin-bottom: 14px;
@@ -109,13 +122,6 @@
       background: linear-gradient(180deg, #dcfce7 0%, #f0fdf4 72%, #86efac 72%, #4ade80 100%);
       border: 3px solid #2e7d32; border-radius: 20px;
     }
-    .garden-strip {
-      margin-top: 10px; background: #f0fdf4; border: 2px solid #bbf7d0;
-      border-radius: 16px; padding: 10px 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .water-bar { flex: 1; min-width: 180px; height: 12px; background: #dcfce7; border-radius: 999px; overflow: hidden; border: 1px solid #86efac; }
-    .water-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #16a34a); transition: width 0.25s ease; }
     .q-modal {
       margin-top: 12px; background: #fffbeb; border: 2.5px solid #f59e0b;
       border-radius: 18px; padding: 14px;
@@ -144,7 +150,7 @@
 <body>
   <header>
     <h1>IELTS Forest Treasure</h1>
-    <p>Lịch từ vựng SRS • Xương Rồng & T-Rex Tưới Cây • Speaking Lab</p>
+    <p>Chuỗi ngày tưới hoa Vocab • T-Rex Thử Thách • Speaking Lab</p>
   </header>
 
   <div class="wrap">
@@ -157,6 +163,23 @@
     <!-- TAB 1 -->
     <section id="panel-vocab" class="panel active">
       <div class="card">
+        <div class="streak-hero">
+          <div class="row" style="flex:1; min-width:260px;">
+            <div class="flower-visual" id="flower-icon">🌱</div>
+            <div style="flex:1; min-width:200px;">
+              <div class="row" style="justify-content:space-between;">
+                <strong id="flower-stage-title">Chuỗi 1 ngày • Nụ nhỏ</strong>
+                <span class="badge water" id="flower-water-badge">💧 1 giọt nước hôm nay</span>
+              </div>
+              <div class="muted" id="flower-stage-desc" style="margin-top:2px;">
+                Mỗi ngày đăng nhập Vocab tự nhận nước tưới cho bông hoa lớn dần.
+              </div>
+              <div class="water-bar"><div class="water-fill" id="flower-bar" style="width:14%;"></div></div>
+            </div>
+          </div>
+          <button type="button" class="btn-soft btn-sm" id="btn-water-flower">+1 Tưới thêm (test ngày)</button>
+        </div>
+
         <div class="reminder-box">
           <div>
             <strong>🔔 Nhắc nhở Spaced Repetition:</strong>
@@ -206,27 +229,19 @@
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <div>
-            <h3 style="margin:0;">Xương Rồng, Đá Rêu & T-Rex (Nhảy tới chướng ngại vật là mở câu hỏi)</h3>
-            <div class="muted" id="dino-mode-label">Chế độ: Tất cả từ • Enter chạy • Space/↑ gọi T-Rex & nhảy • 1-4 chọn đáp án</div>
+            <h3 style="margin:0;">T-Rex Thử Thách (Bấm nhảy là mở câu hỏi trả lời)</h3>
+            <div class="muted" id="dino-mode-label">Chế độ: Tất cả từ • Enter chạy • Space/↑ nhảy & mở câu hỏi • 1-4 chọn đáp án</div>
           </div>
           <div class="row">
             <span class="badge" id="dino-score">Điểm: 0</span>
-            <span class="badge water" id="dino-water">💧 Chuỗi nước: 0</span>
+            <span class="badge water" id="dino-speed">Tốc độ: 1.0x</span>
             <span class="badge gold" id="dino-streak">Rương: 0/5</span>
             <span class="badge due" id="dino-lives">Mạng: 3</span>
             <button type="button" class="btn-gold btn-sm" id="btn-dino-start">Chơi / Chơi lại (Enter)</button>
-            <button type="button" class="btn-soft btn-sm" id="btn-dino-jump">Gọi & Nhảy (Space)</button>
+            <button type="button" class="btn-soft btn-sm" id="btn-dino-jump">Nhảy & Câu hỏi (Space)</button>
           </div>
         </div>
         <canvas id="dino-canvas" width="980" height="225"></canvas>
-
-        <div class="garden-strip">
-          <div>
-            <strong id="tree-stage-label">🌱 Mầm non (0/8 nước)</strong>
-            <div class="muted" id="tree-stage-desc">Trả lời đúng để tưới nước cho cây lớn thành hoa & cây cổ thụ kho báu.</div>
-          </div>
-          <div class="water-bar"><div class="water-fill" id="water-fill" style="width:0%;"></div></div>
-        </div>
 
         <div id="dino-question-box" class="q-modal" style="display:none;"></div>
         <div id="dino-reward-box" class="reward-modal" style="display:none;"></div>
@@ -325,13 +340,26 @@
       { id: 106, eng: 'pragmatic', pos: 'adj', ipa: '/præɡˈmæt.ɪk/', vi: 'thực tế, thực dụng', reps: 0, next: Date.now() }
     ];
 
-    let db = JSON.parse(localStorage.getItem('forest_v10_vocab') || 'null');
+    let db = JSON.parse(localStorage.getItem('forest_v11_vocab') || 'null');
     if (!db) db = { [TODAY]: [...STARTER_WORDS] };
     if (!db[TODAY]) db[TODAY] = [];
 
-    let rewards = JSON.parse(localStorage.getItem('forest_v10_rewards') || '[]');
-    let waterStreak = Number(localStorage.getItem('forest_v10_water') || '0');
-    let spHistory = JSON.parse(localStorage.getItem('forest_v10_sp_history') || '[]');
+    // Chuỗi ngày học & giọt nước tưới hoa tự động theo ngày
+    let streakData = JSON.parse(localStorage.getItem('forest_v11_streak') || 'null');
+    if (!streakData) {
+      streakData = { days: 1, waters: 1, lastCheckIn: TODAY };
+    } else if (streakData.lastCheckIn !== TODAY) {
+      const prev = new Date(streakData.lastCheckIn + 'T00:00:00');
+      const nowD = new Date(TODAY + 'T00:00:00');
+      const diffDays = Math.round((nowD - prev) / DAY_MS);
+      streakData.days = diffDays === 1 ? streakData.days + 1 : 1;
+      streakData.waters += 1;
+      streakData.lastCheckIn = TODAY;
+      localStorage.setItem('forest_v11_streak', JSON.stringify(streakData));
+    }
+
+    let rewards = JSON.parse(localStorage.getItem('forest_v11_rewards') || '[]');
+    let spHistory = JSON.parse(localStorage.getItem('forest_v11_sp_history') || '[]');
     let currentDay = TODAY;
     let dinoReviewOnly = false;
     let filterRetryOnly = false;
@@ -345,15 +373,40 @@
       { name: 'Trái Tim Pha Lê Rừng', rarity: 'Mythic', perk: 'Hào quang bứt phá Band 7.5+' }
     ];
 
-    function saveDB() { localStorage.setItem('forest_v10_vocab', JSON.stringify(db)); }
-    function saveRewards() { localStorage.setItem('forest_v10_rewards', JSON.stringify(rewards)); }
-    function saveWater() { localStorage.setItem('forest_v10_water', String(waterStreak)); }
-    function saveSpHistory() { localStorage.setItem('forest_v10_sp_history', JSON.stringify(spHistory)); }
+    function saveDB() { localStorage.setItem('forest_v11_vocab', JSON.stringify(db)); }
+    function saveStreak() { localStorage.setItem('forest_v11_streak', JSON.stringify(streakData)); }
+    function saveRewards() { localStorage.setItem('forest_v11_rewards', JSON.stringify(rewards)); }
+    function saveSpHistory() { localStorage.setItem('forest_v11_sp_history', JSON.stringify(spHistory)); }
+
+    function getFlowerStage(waters) {
+      if (waters >= 10) return { icon: '🌻✨', name: 'Hoa kho báu tỏa sáng', desc: 'Bông hoa đã nở rực rỡ nhất! Tiếp tục giữ chuỗi mỗi ngày.' };
+      if (waters >= 7) return { icon: '🌷', name: 'Bông hoa rực rỡ', desc: 'Cánh hoa đã xòe rộng, thêm 3 giọt nước nữa thành Hoa kho báu.' };
+      if (waters >= 4) return { icon: '🌹', name: 'Nụ hé nở', desc: 'Nụ hoa bắt đầu hé màu, thêm 3 giọt nước nữa sẽ nở rực rỡ.' };
+      if (waters >= 2) return { icon: '🌿', name: 'Mầm hoa', desc: 'Mầm xanh đã vươn lên, tưới thêm để hé nụ.' };
+      return { icon: '🌱', name: 'Nụ nhỏ', desc: 'Mỗi ngày vào Vocab tự nhận nước tưới cho bông hoa lớn dần.' };
+    }
+
+    function renderFlowerStreak() {
+      const st = getFlowerStage(streakData.waters);
+      const pct = Math.min(100, (streakData.waters / 10) * 100);
+      document.getElementById('flower-icon').textContent = st.icon;
+      document.getElementById('flower-stage-title').textContent = `Chuỗi ${streakData.days} ngày • ${st.name}`;
+      document.getElementById('flower-water-badge').textContent = `💧 ${streakData.waters} giọt nước`;
+      document.getElementById('flower-stage-desc').textContent = st.desc;
+      document.getElementById('flower-bar').style.width = `${pct}%`;
+    }
+
+    document.getElementById('btn-water-flower').addEventListener('click', () => {
+      streakData.waters += 1;
+      streakData.days += 1;
+      saveStreak();
+      renderFlowerStreak();
+    });
 
     function switchToTab(t) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
-      if (t === 'dino') { drawDinoScene(); renderGarden(); }
+      if (t === 'dino') drawDinoScene();
     }
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchToTab(btn.dataset.tab)));
 
@@ -391,6 +444,7 @@
     }
 
     function renderVocab() {
+      renderFlowerStreak();
       renderCalendar();
       document.getElementById('day-heading').textContent = `Từ vựng ngày ${fmtDateVN(currentDay)}`;
       const list = db[currentDay] || [];
@@ -451,19 +505,17 @@
       saveDB(); renderVocab();
     });
 
-    // Dino Game (Multiple obstacles + mid-jump question + watering tree streak)
+    // Dino Game (More obstacles + speed scaling + jump opens question directly)
     const canvas = document.getElementById('dino-canvas');
     const ctx = canvas.getContext('2d');
     const REWARD_GOAL = 5;
-    const SUMMON_RANGE = 270;
     const OBSTACLE_TYPES = ['cactus', 'rock', 'stump'];
     let clearedInRun = 0;
     let dinoState = {
       running: false,
       pausedForQ: false,
-      dinoVisible: false,
-      askedThisCycle: false,
       obsType: 'cactus',
+      speed: 5.2,
       score: 0,
       lives: 3,
       dinoY: 135,
@@ -471,22 +523,6 @@
       obsX: 860,
       raf: null
     };
-
-    function getTreeStage(w) {
-      if (w >= 8) return { icon: '🌲✨', name: 'Cây cổ thụ kho báu', desc: 'Rừng đã nở rộ! Vẫn tiếp tục tưới nước để tích lũy rương.' };
-      if (w >= 6) return { icon: '🌳', name: 'Cây gỗ sồi', desc: 'Tán lá rộng lớn, sắp đạt mốc Cây cổ thụ (8 nước).' };
-      if (w >= 4) return { icon: '🌸', name: 'Bông hoa rực rỡ', desc: 'Hoa kho báu đã nở! Thêm 2 giọt nước nữa thành Cây gỗ sồi.' };
-      if (w >= 2) return { icon: '🌿', name: 'Cây bụi', desc: 'Cây đang vươn cao, thêm 2 giọt nước nữa sẽ nở hoa.' };
-      return { icon: '🌱', name: 'Mầm non', desc: 'Trả lời đúng để tưới nước cho cây lớn thành hoa & cây cổ thụ.' };
-    }
-
-    function renderGarden() {
-      const st = getTreeStage(waterStreak);
-      const capped = Math.min(waterStreak, 8);
-      document.getElementById('tree-stage-label').textContent = `${st.icon} ${st.name} (${waterStreak}/8 nước)`;
-      document.getElementById('tree-stage-desc').textContent = st.desc;
-      document.getElementById('water-fill').style.width = `${(capped / 8) * 100}%`;
-    }
 
     function renderRewards() {
       const el = document.getElementById('reward-history');
@@ -496,31 +532,31 @@
     }
 
     function updateDinoHud() {
+      const mult = (dinoState.speed / 5.2).toFixed(1);
       document.getElementById('dino-score').textContent = `Điểm: ${dinoState.score}`;
-      document.getElementById('dino-water').textContent = `💧 Chuỗi nước: ${waterStreak}`;
+      document.getElementById('dino-speed').textContent = `Tốc độ: ${mult}x`;
       document.getElementById('dino-streak').textContent = `Rương: ${clearedInRun}/${REWARD_GOAL}`;
       document.getElementById('dino-lives').textContent = `Mạng: ${dinoState.lives}`;
       document.getElementById('dino-mode-label').textContent = dinoReviewOnly
-        ? 'Chế độ: Ôn SRS • Nhảy tới chướng ngại vật mở câu hỏi ngay'
-        : 'Chế độ: Tất cả từ • Nhảy tới chướng ngại vật mở câu hỏi ngay';
-      renderGarden();
+        ? 'Chế độ: Ôn SRS • Bấm nhảy là mở câu hỏi trả lời'
+        : 'Chế độ: Tất cả từ • Bấm nhảy là mở câu hỏi trả lời';
     }
 
     function drawObstacle(ox, type) {
       if (type === 'rock') {
         ctx.fillStyle = '#64748b';
         ctx.beginPath();
-        ctx.moveTo(ox + 2, 176); ctx.lineTo(ox + 10, 146); ctx.lineTo(ox + 26, 142); ctx.lineTo(ox + 38, 176);
+        ctx.moveTo(ox + 2, 176); ctx.lineTo(ox + 10, 142); ctx.lineTo(ox + 28, 136); ctx.lineTo(ox + 42, 176);
         ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#94a3b8'; ctx.fillRect(ox + 14, 150, 9, 6);
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(ox + 14, 148, 10, 6);
       } else if (type === 'stump') {
-        ctx.fillStyle = '#7c4d25'; ctx.fillRect(ox + 6, 146, 26, 30);
-        ctx.fillStyle = '#a16207'; ctx.fillRect(ox + 4, 142, 30, 7);
+        ctx.fillStyle = '#7c4d25'; ctx.fillRect(ox + 6, 144, 28, 32);
+        ctx.fillStyle = '#a16207'; ctx.fillRect(ox + 4, 139, 32, 8);
       } else {
         ctx.fillStyle = '#166534';
-        ctx.fillRect(ox + 12, 134, 14, 42);
-        ctx.fillRect(ox + 2, 146, 10, 7); ctx.fillRect(ox + 2, 136, 6, 14);
-        ctx.fillRect(ox + 26, 150, 10, 7); ctx.fillRect(ox + 30, 139, 6, 15);
+        ctx.fillRect(ox + 12, 130, 14, 46);
+        ctx.fillRect(ox + 2, 144, 10, 7); ctx.fillRect(ox + 2, 132, 6, 16);
+        ctx.fillRect(ox + 26, 148, 10, 7); ctx.fillRect(ox + 30, 136, 6, 16);
       }
     }
 
@@ -546,28 +582,14 @@
       ctx.fillStyle = '#2e7d32'; ctx.fillRect(0, 175, canvas.width, 50);
       ctx.fillStyle = '#1b4332'; ctx.fillRect(0, 175, canvas.width, 5);
 
-      // Vẽ cây kho báu đang lớn ở góc phải
-      const st = getTreeStage(waterStreak);
-      ctx.font = '38px "Baloo 2", sans-serif';
-      ctx.fillText(st.icon, canvas.width - 78, 172);
-
       const x = 72;
-      const ox = dinoState.obsX;
-      drawObstacle(ox, dinoState.obsType);
+      drawObstacle(dinoState.obsX, dinoState.obsType);
+      drawDino(x, dinoState.dinoY);
 
-      const dist = ox - x;
-      if (dinoState.running && !dinoState.dinoVisible && dist <= SUMMON_RANGE && dist > 30) {
+      if (!dinoState.running) {
         ctx.fillStyle = '#14532d';
         ctx.font = 'bold 16px "Baloo 2", sans-serif';
-        ctx.fillText('⚡ Ấn Space / ↑ để gọi T-Rex & nhảy (mở câu hỏi ngay khi nhảy)!', x, 52);
-      } else if (!dinoState.running) {
-        ctx.fillStyle = '#14532d';
-        ctx.font = 'bold 16px "Baloo 2", sans-serif';
-        ctx.fillText('Ấn Enter để chạy — tới gần chướng ngại vật rồi ấn Space/↑ để nhảy!', x, 52);
-      }
-
-      if (dinoState.dinoVisible || dinoState.pausedForQ) {
-        drawDino(x, dinoState.dinoY);
+        ctx.fillText('Ấn Enter để chạy — ấn Space / ↑ (hoặc nút Nhảy) để bật câu hỏi từ vựng!', x, 50);
       }
     }
 
@@ -601,21 +623,22 @@
       box.style.display = 'block';
       box.innerHTML = `
         <strong>✨ Rương bùng nổ! Bạn nhận được: ${loot.name} (<span class="badge ${loot.rarity === 'Mythic' ? 'mythic' : 'gold'}">${loot.rarity}</span>)</strong>
-        <div class="muted" style="margin-top:4px;">${loot.perk} • Thưởng +${bonus} điểm (Tổng: ${dinoState.score}) • Cây hiện tại: ${getTreeStage(waterStreak).name}.</div>
+        <div class="muted" style="margin-top:4px;">${loot.perk} • Thưởng +${bonus} điểm (Tổng: ${dinoState.score}).</div>
         <button type="button" class="btn-gold btn-sm" id="btn-next-round" style="margin-top:8px;">Nhận & chạy tiếp (Enter)</button>
       `;
       document.getElementById('btn-next-round').addEventListener('click', () => {
         clearedInRun = 0; box.style.display = 'none';
         dinoState.obsX = 920; dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
-        dinoState.dinoVisible = false; dinoState.askedThisCycle = false; dinoState.pausedForQ = false;
-        updateDinoHud();
+        dinoState.pausedForQ = false; updateDinoHud();
       });
     }
 
-    function triggerVocabGate() {
+    function openQuestionOnJump() {
+      if (!dinoState.running) startDinoRun(dinoReviewOnly);
+      if (dinoState.pausedForQ) return;
+      if (dinoState.dinoY >= 134) dinoState.vy = -12.5;
       dinoState.pausedForQ = true;
-      dinoState.askedThisCycle = true;
-      dinoState.dinoVisible = true;
+
       const dueWords = getDueWords();
       const userWords = Object.entries(db).flatMap(([day, list]) => (list || []).map(w => ({ ...w, day })));
       const pool = dinoReviewOnly && dueWords.length ? dueWords : (userWords.length ? userWords : STARTER_WORDS);
@@ -627,23 +650,27 @@
       const box = document.getElementById('dino-question-box');
       box.style.display = 'block';
       box.innerHTML = `
-        <strong>${dinoReviewOnly ? '[SRS]' : '[Đang nhảy]'} Nghĩa "${target.vi || target.eng}" là từ nào? (Phím 1-${choices.length})</strong>
+        <strong>${dinoReviewOnly ? '[SRS]' : '[Thử thách]'} Nghĩa "${target.vi || target.eng}" là từ nào? (Phím 1-${choices.length})</strong>
         ${choices.map((c, i) => `<button type="button" class="opt-btn" data-ans="${c.eng === target.eng}">${i + 1}. ${c.eng}</button>`).join('')}
       `;
       box.querySelectorAll('.opt-btn').forEach(btn => btn.addEventListener('click', () => {
         box.style.display = 'none';
         if (btn.dataset.ans === 'true') {
           dinoState.score += 10; clearedInRun += 1;
-          waterStreak += 1; saveWater();
+          dinoState.speed = Math.min(10.4, dinoState.speed + 0.35);
+          streakData.waters += 1; saveStreak();
           markWordReviewedInDB(target); updateDinoHud();
           if (clearedInRun >= REWARD_GOAL) { claimReward(); return; }
         } else {
           dinoState.lives -= 1;
-          waterStreak = Math.max(0, waterStreak - 1); saveWater();
-          if (dinoState.lives <= 0) { dinoState.running = false; alert(`Hết mạng! Điểm: ${dinoState.score} — nhấn Enter để chơi lại.`); }
+          if (dinoState.lives <= 0) {
+            dinoState.running = false;
+            alert(`Hết mạng! Điểm: ${dinoState.score} — nhấn Enter để chơi lại.`);
+          }
         }
-        dinoState.obsX = 920; dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
-        dinoState.dinoVisible = false; dinoState.askedThisCycle = false; dinoState.pausedForQ = false;
+        dinoState.obsX = 920;
+        dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+        dinoState.pausedForQ = false;
         updateDinoHud();
       }));
     }
@@ -651,18 +678,22 @@
     function dinoLoop() {
       if (!dinoState.running) { dinoState.raf = null; return; }
       if (!dinoState.pausedForQ) {
-        dinoState.obsX -= 5.2;
-        dinoState.dinoY += dinoState.vy;
-        dinoState.vy += 0.65;
+        dinoState.obsX -= dinoState.speed;
+        dinoState.dinoY += dinoState.vy; dinoState.vy += 0.65;
         if (dinoState.dinoY >= 135) { dinoState.dinoY = 135; dinoState.vy = 0; }
 
-        // Trong quá trình nhảy khi tới gần chướng ngại vật -> mở câu hỏi ngay
-        if (dinoState.dinoVisible && !dinoState.askedThisCycle && dinoState.obsX <= 225 && dinoState.dinoY < 126) {
-          triggerVocabGate();
+        if (dinoState.obsX <= 116 && dinoState.obsX >= 68 && dinoState.dinoY >= 115) {
+          dinoState.lives -= 1;
+          dinoState.obsX = 920;
+          dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+          if (dinoState.lives <= 0) {
+            dinoState.running = false;
+            alert(`Va chướng ngại vật hết mạng! Điểm: ${dinoState.score} — nhấn Enter để chơi lại.`);
+          }
+          updateDinoHud();
         } else if (dinoState.obsX < -45) {
           dinoState.obsX = 920;
           dinoState.obsType = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
-          dinoState.dinoVisible = false; dinoState.askedThisCycle = false;
         }
       }
       drawDinoScene();
@@ -676,25 +707,15 @@
       document.getElementById('dino-question-box').style.display = 'none';
       document.getElementById('dino-reward-box').style.display = 'none';
       dinoState = {
-        running: true, pausedForQ: false, dinoVisible: false, askedThisCycle: false,
+        running: true, pausedForQ: false,
         obsType: OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)],
-        score: 0, lives: 3, dinoY: 135, vy: 0, obsX: 860, raf: null
+        speed: 5.2, score: 0, lives: 3, dinoY: 135, vy: 0, obsX: 860, raf: null
       };
       updateDinoHud(); dinoLoop();
     }
 
-    function summonAndJumpDino() {
-      if (!dinoState.running) startDinoRun(dinoReviewOnly);
-      if (dinoState.pausedForQ) return;
-      const dist = dinoState.obsX - 72;
-      if (dist <= SUMMON_RANGE || dinoState.dinoVisible) {
-        dinoState.dinoVisible = true;
-        if (dinoState.dinoY >= 134) dinoState.vy = -12;
-      }
-    }
-
     document.getElementById('btn-dino-start').addEventListener('click', () => startDinoRun(false));
-    document.getElementById('btn-dino-jump').addEventListener('click', summonAndJumpDino);
+    document.getElementById('btn-dino-jump').addEventListener('click', openQuestionOnJump);
     document.getElementById('btn-srs-dino').addEventListener('click', () => { switchToTab('dino'); startDinoRun(true); });
 
     document.addEventListener('keydown', (e) => {
@@ -716,7 +737,7 @@
         startDinoRun(dinoReviewOnly);
       } else if (e.key === ' ' || e.key === 'ArrowUp') {
         e.preventDefault();
-        summonAndJumpDino();
+        openQuestionOnJump();
       }
     });
 

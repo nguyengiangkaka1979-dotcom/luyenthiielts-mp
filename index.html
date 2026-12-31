@@ -123,9 +123,15 @@
 
       <div id="import-box" class="card-row" hidden>
         <strong>Nhập / Dán danh sách từ (mỗi dòng 1 từ)</strong>
-        <div style="color:var(--muted);font-size:0.88rem">Định dạng: <code>thuật ngữ | định nghĩa | /ipa/ | loại từ</code> hoặc <code>từ - nghĩa</code></div>
-        <textarea id="bulk" rows="4" placeholder="resilient | kiên cường | /rɪˈzɪl.jənt/ | adj&#10;mitigate - giảm nhẹ"></textarea>
-        <button class="gold" id="apply-bulk">Đổ vào danh sách thẻ</button>
+        <div style="color:var(--muted);font-size:0.88rem">Hỗ trợ copy thẳng từ Google Sheets/Excel (Tab) hoặc AI: <code>thuật ngữ | định nghĩa | /ipa/ | loại từ</code> hoặc <code>từ - nghĩa</code></div>
+        <textarea id="bulk" rows="5" placeholder="resilient&#9;kiên cường&#9;/rɪˈzɪl.jənt/&#9;adj&#10;mitigate | giảm nhẹ | /ˈmɪt.ɪ.ɡeɪt/ | verb"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
+          <button class="gold" id="apply-bulk">Đổ vào danh sách thẻ</button>
+          <label style="display:inline-flex;gap:6px;align-items:center;margin:0">
+            <input type="checkbox" id="auto-save-bulk" style="width:auto;margin:0">
+            Lưu thẳng vào ngày đang chọn
+          </label>
+        </div>
       </div>
 
       <div id="draft-cards"></div>
@@ -318,6 +324,32 @@
     });
   }
 
+  function saveCardsToDay(cardsList) {
+    var d = $("day").value || today;
+    var title = ($("deck-title").value || "").trim();
+    var valid = cardsList.filter(function (c) { return (c.eng || "").trim() && (c.vi || "").trim(); });
+    if (!valid.length) {
+      $("deck-status").textContent = "Cần ít nhất 1 thẻ có đủ Thuật ngữ và Định nghĩa.";
+      return 0;
+    }
+    if (!Array.isArray(db[d])) db[d] = [];
+    valid.forEach(function (c) {
+      db[d].push({
+        id: Date.now() + Math.random(),
+        deck: title,
+        eng: c.eng.trim(),
+        vi: c.vi.trim(),
+        ipa: (c.ipa || "").trim(),
+        pos: (c.pos || "").trim(),
+        reps: 0, next: 0, pScore: null
+      });
+    });
+    setS("ielts_v23_db", db);
+    $("deck-status").textContent = "Đã lưu " + valid.length + " thẻ vào ngày " + d + ".";
+    renderVocab();
+    return valid.length;
+  }
+
   $("add-card-row").onclick = function () { draftCards.push({ eng: "", vi: "", ipa: "", pos: "" }); renderDraftCards(); };
   $("clear-draft").onclick = function () {
     $("deck-title").value = ""; $("deck-desc").value = ""; $("deck-status").textContent = "";
@@ -327,58 +359,93 @@
   $("toggle-import").onclick = function () { $("import-box").hidden = !$("import-box").hidden; };
   $("copy-ai-prompt").onclick = function () {
     var topic = ($("ai-topic").value || "IELTS vocabulary 10 words").trim();
-    var prompt = "Tạo danh sách từ vựng cho chủ đề: " + topic + ". Mỗi dòng 1 từ theo đúng mẫu: thuat_ngu | dinh_nghia | /ipa/ | loai_tu";
+    var prompt = "Tạo danh sách từ vựng cho chủ đề: " + topic +
+      ". Chỉ trả về văn bản thuần túy (không đánh số thứ tự, không giải thích, không markdown code block), mỗi dòng 1 từ theo đúng mẫu:\n" +
+      "thuat_ngu | dinh_nghia_tieng_viet | /ipa/ | loai_tu";
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(prompt).then(function () { $("deck-status").textContent = "Đã copy prompt AI. Dán sang Gemini/ChatGPT rồi bấm Nhập / Dán."; });
+      navigator.clipboard.writeText(prompt).then(function () {
+        $("deck-status").textContent = "Đã copy prompt AI. Dán sang Gemini/ChatGPT rồi bấm Nhập / Dán.";
+      });
     } else {
-      $("bulk").value = prompt; $("import-box").hidden = false;
+      $("bulk").value = prompt;
+      $("import-box").hidden = false;
     }
   };
+
   $("apply-bulk").onclick = function () {
-    var lines = ($("bulk").value || "").split(/\r?\n/);
+    var rawText = ($("bulk").value || "").trim();
+    if (!rawText) return;
+
     var parsed = [];
-    lines.forEach(function (line) {
-      var raw = line.trim(); if (!raw) return;
-      var parts = raw.split(/\s*[|;]\s*/);
-      if (parts.length < 2) {
-        var m = raw.match(/^([A-Za-z' -]+?)\s*(?:[-–—:]\s*|\s+–\s+)(.+)$/);
-        if (m) parts = [m[1].trim(), m[2].trim()];
-      }
-      if (!parts[0]) return;
-      parsed.push({
-        eng: (parts[0] || "").trim(),
-        vi: (parts[1] || "").trim(),
-        ipa: (parts[2] || "").trim(),
-        pos: (parts[3] || "").trim()
+    // Hỗ trợ dán thẳng mảng JSON nếu người dùng có
+    if (rawText.charAt(0) === "[") {
+      try {
+        var arr = JSON.parse(rawText);
+        if (Array.isArray(arr)) {
+          arr.forEach(function (item) {
+            var eng = (item.eng || item.term || item.word || "").trim();
+            var vi = (item.vi || item.definition || item.meaning || "").trim();
+            if (eng && vi) {
+              parsed.push({
+                eng: eng,
+                vi: vi,
+                ipa: (item.ipa || item.pronunciation || "").trim(),
+                pos: (item.pos || item.type || "").trim()
+              });
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    if (!parsed.length) {
+      var lines = rawText.split(/\r?\n/);
+      lines.forEach(function (line) {
+        var raw = line.trim();
+        if (!raw) return;
+        // Bỏ qua dòng tiêu đề nếu copy từ Google Sheets
+        if (/^(từ vựng|thuật ngữ|word|term|stt)\b/i.test(raw)) return;
+
+        var parts = [];
+        if (raw.indexOf("\t") !== -1) {
+          parts = raw.split("\t");
+        } else if (/[|;]/.test(raw)) {
+          parts = raw.split(/\s*[|;]\s*/);
+        } else {
+          var m = raw.match(/^([A-Za-z' -]+?)\s*(?:[-–—:]\s*|\s+–\s+)(.+)$/);
+          if (m) parts = [m[1].trim(), m[2].trim()];
+        }
+        if (!parts.length || !parts[0].trim()) return;
+        if (/^\d+\.?$/.test(parts[0].trim()) && parts.length >= 3) parts.shift();
+
+        parsed.push({
+          eng: (parts[0] || "").trim(),
+          vi: (parts[1] || "").trim(),
+          ipa: (parts[2] || "").trim(),
+          pos: (parts[3] || "").trim()
+        });
       });
-    });
-    if (!parsed.length) return;
+    }
+
+    if (!parsed.length) {
+      $("deck-status").textContent = "Chưa tách được từ nào. Kiểm tra lại định dạng!";
+      return;
+    }
+
     draftCards = parsed;
     renderDraftCards();
     $("import-box").hidden = true;
-    $("deck-status").textContent = "Đã đổ " + parsed.length + " thẻ. Kiểm tra rồi bấm Lưu bộ thẻ.";
+    $("bulk").value = "";
+
+    if ($("auto-save-bulk") && $("auto-save-bulk").checked) {
+      saveCardsToDay(parsed);
+    } else {
+      $("deck-status").textContent = "Đã đổ " + parsed.length + " thẻ. Kiểm tra rồi bấm Lưu bộ thẻ.";
+    }
   };
 
   $("save-deck").onclick = function () {
-    var d = $("day").value || today;
-    var title = ($("deck-title").value || "").trim();
-    var valid = draftCards.filter(function (c) { return c.eng.trim() && c.vi.trim(); });
-    if (!valid.length) { $("deck-status").textContent = "Cần ít nhất 1 thẻ có đủ Thuật ngữ và Định nghĩa."; return; }
-    if (!Array.isArray(db[d])) db[d] = [];
-    valid.forEach(function (c) {
-      db[d].push({
-        id: Date.now() + Math.random(),
-        deck: title,
-        eng: c.eng.trim(),
-        vi: c.vi.trim(),
-        ipa: c.ipa.trim(),
-        pos: c.pos.trim(),
-        reps: 0, next: 0, pScore: null
-      });
-    });
-    setS("ielts_v23_db", db);
-    $("deck-status").textContent = "Đã lưu " + valid.length + " thẻ vào ngày " + d + ".";
-    renderVocab();
+    saveCardsToDay(draftCards);
   };
 
   function renderVocab() {

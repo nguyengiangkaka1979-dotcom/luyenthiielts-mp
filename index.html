@@ -1,107 +1,158 @@
-<script>
-// Thay thế khối Speaking trong bản v18 bằng khối dưới đây (hoặc dán đè trực tiếp đoạn tương ứng)
-const roundBand=avg=>Math.max(4,Math.min(8.5,Math.round(avg*2)/2));
-const PRON_CHECKS=[
-  {re:/\bthink\b/i,word:'think',ipa:'/θɪŋk/',tip:'Đặt lưỡi nhẹ giữa hai răng, tránh đọc thành "sink".'},
-  {re:/\b(they|this|that|there|their)\b/i,word:'this / they / there',ipa:'/ðɪs/ • /ðeɪ/',tip:'Rung thanh quản ở /ð/, không bật thành /d/ hay /z/.'},
-  {re:/\bwalk\b/i,word:'walk',ipa:'/wɔːk/',tip:'Phân biệt với "work" /wɜːrk/.'},
-  {re:/\b(live|leave)\b/i,word:'live vs leave',ipa:'/lɪv/ vs /liːv/',tip:'Phân biệt nguyên âm ngắn /ɪ/ và dài /iː/.'}
-];
-
-function scoreIELTS(part,q,text){
-  const cleanTokens=text.toLowerCase().match(/[a-z']+/g)||[];
-  const wc=cleanTokens.length;
-  const lower=text.toLowerCase();
-
-  // 1. Độ bám câu hỏi (tính từ khóa nội dung >= 4 chữ cái)
-  const qWords=(q||'').toLowerCase().match(/[a-z]{4,}/g)||[];
-  const qStop=new Set(['what','when','where','which','would','could','should','about','your','have','does','do you','think','describe','explain']);
-  const qKeys=[...new Set(qWords.filter(w=>!qStop.has(w)))];
-  const matchedKeys=qKeys.filter(k=>lower.includes(k)).length;
-  const topicRatio=qKeys.length?matchedKeys/qKeys.length:1;
-
-  // 2. Liên kết, filler, độ đa dạng từ & cấu trúc câu
-  const connectors=(lower.match(/\b(however|therefore|although|though|moreover|furthermore|consequently|whereas|because|since|so|for example|for instance|on the other hand|in contrast)\b/g)||[]).length;
-  const fillers=(lower.match(/\b(um+|uh+|er+|ah+|hmm+|basically|sort of|kind of|you know)\b/g)||[]).length;
-  const basicSlop=(lower.match(/\b(good|bad|nice|very|a lot|thing|things|stuff)\b/g)||[]).length;
-  const complex=(lower.match(/\b(which|who|whom|whose|that|although|even though|if|unless|when|while|because)\b/g)||[]).length;
-  const uniqRatio=wc?new Set(cleanTokens).size/wc:0;
-
-  // 3. Lỗi ngữ pháp thường gặp (có trích dẫn)
-  const gRules=[
-    {re:/\byesterday\b[^.!?]*\b(go|eat|see|meet|have|make|do|buy|get|come)\b/i,msg:'Quá khứ sau "yesterday" chưa chia (vd: went/had).'},
-    {re:/\b(he|she|it)\s+(go|like|have|do|make|want|need|play|live|work)\b/i,msg:'Động từ ngôi 3 số ít thiếu -s/-es (hoặc has).'},
-    {re:/\bpeople\s+(is|was|has)\b/i,msg:'Danh từ số nhiều "people" đi với are/were/have.'},
-    {re:/\bi\s+am\s+(agree|disagree)\b/i,msg:'Dùng "I agree/disagree", không dùng "I am agree".'},
-    {re:/\b(more|most)\s+(better|best|easier|easiest|worse|worst)\b/i,msg:'Tránh so sánh kép (more better).'},
-    {re:/\b(a|an)\s+(informations|advices|equipments|furnitures| researches)\b/i,msg:'Danh từ không đếm được không thêm -s.'}
-  ];
-  const gHits=gRules.filter(r=>r.re.test(text)).map(r=>r.msg);
-
-  // 4. Fluency & Coherence (FC) — bám độ dài chuẩn từng Part + độ lặp
-  let fc=5.5;
-  if(part==='Part 1'){
-    fc+=wc>=30?1.0:wc>=18?0.5:wc<10?-1.5:-0.5;
-  }else if(part==='Part 2'){
-    fc+=wc>=95?1.5:wc>=60?0.5:wc<35?-1.5:-0.5;
-  }else{ // Part 3
-    fc+=wc>=55?1.0:wc>=32?0.5:wc<18?-1.5:-0.5;
-  }
-  fc+=Math.min(1.0,connectors*0.35);
-  fc-=Math.min(1.5,fillers*0.35);
-  if(qKeys.length>=2&&topicRatio===0&&wc<25)fc-=0.5;
-  if(uniqRatio<0.42&&wc>=15)fc-=0.5; // nói lặp vòng tròn
-  fc=roundBand(fc);
-
-  // 5. Lexical Resource (LR)
-  let lr=5.5;
-  if(uniqRatio>=0.72&&wc>=18)lr+=1.0;
-  else if(uniqRatio>=0.58&&wc>=12)lr+=0.5;
-  else if(uniqRatio<0.45)lr-=0.5;
-  lr-=Math.min(1.5,basicSlop*0.3);
-  if(connectors>=2)lr+=0.5;
-  lr=roundBand(lr);
-
-  // 6. Grammatical Range & Accuracy (GRA)
-  let gra=5.5;
-  gra+=Math.min(1.0,complex*0.25);
-  gra-=Math.min(2.0,gHits.length*0.6);
-  if(wc<10)gra-=0.5;
-  gra=roundBand(gra);
-
-  // 7. Pronunciation estimate (chỉ ước lượng từ transcript + filler)
-  const pFixes=PRON_CHECKS.filter(r=>r.re.test(text));
-  let pronEst=6.5-(pFixes.length*0.4)-(fillers>=4?0.5:0)-(wc<10?0.5:0);
-  pronEst=roundBand(pronEst);
-
-  // 8. Dấu câu & chấm phẩy
-  const punctNotes=[];
-  if(!/[.!?]$/.test(text.trim()))punctNotes.push('Thiếu dấu kết thúc câu (., ! hoặc ?).');
-  if(wc>=22&&!text.includes(','))punctNotes.push('Câu dài thiếu dấu phẩy tách mệnh đề/từ nối.');
-  if(/\s+,/.test(text))punctNotes.push('Dư khoảng trắng trước dấu phẩy.');
-  if(gHits.length)punctNotes.push(...gHits);
-  if(!punctNotes.length)punctNotes.push('Dấu câu và ngữ pháp cơ bản ổn.');
-
-  // 9. Gợi ý nâng band đúng trọng tâm
-  const tips=[];
-  if(part==='Part 2'&&wc<75)tips.push('Part 2 nên nói khoảng 1.5–2 phút (tầm 90–140 từ): nêu bối cảnh, 2 ý chính, ví dụ và cảm nhận.');
-  else if(wc<25)tips.push('Thêm 1 lý do cụ thể hoặc ví dụ ngắn để câu trả lời đủ ý hơn.');
-  if(topicRatio<0.4&&qKeys.length)tips.push(`Bám sát từ khóa câu hỏi hơn (${qKeys.slice(0,3).join(', ')}).`);
-  if(basicSlop>0)tips.push('Thay từ chung chung (good/bad/very/thing) bằng cụm từ sát nghĩa hơn.');
-  if(complex===0)tips.push('Dùng thêm mệnh đề quan hệ (which/who) hoặc câu điều kiện (if).');
-  if(fillers>=2)tips.push('Giảm từ đệm (um/uh/like); dừng 0.5s lấy ý thay vì kéo dài âm.');
-  if(!tips.length)tips.push('Giữ nhịp đều, nhấn trọng âm ở từ nối và từ khóa chính.');
-
-  const sample=part==='Part 2'
-    ?'I’d like to talk about an experience that really shaped my perspective. At first, I wasn’t sure how to handle it, so I broke the problem down step by step. Looking back, it taught me patience and helped me communicate much more clearly.'
-    :'To be honest, it depends on the situation. In most cases, I prefer a balanced approach because it stays practical over time—for example, you can see the difference clearly in everyday decisions.';
-
-  return {
-    v:[fc,lr,gra],pronEst,pFixes,
-    criteria:`FC: ${fc} (${wc} từ, ${connectors} liên kết, ${fillers} filler, bám câu hỏi ${Math.round(topicRatio*100)}%)\nLR: ${lr} (đa dạng ${Math.round(uniqRatio*100)}%, ${basicSlop} từ sơ cấp)\nGRA: ${gra} (${complex} cấu trúc phức, ${gHits.length} lỗi ngữ pháp)`,
-    punct:punctNotes.join('\n'),
-    tips:tips.join('\n'),
-    sample
-  };
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Khu vườn IELTS</title>
+<meta name="app:id" content="ielts-forest-v19">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{
+  --bg:#eef6ee;--card:#fffdf8;--ink:#1c3122;--muted:#58705e;
+  --line:#c4dfc3;--go:#246b37;--go2:#36944e;--gold:#eab308;--rose:#e11d48;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
-</script>
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f1d14;--card:#18291e;--ink:#e7f3e8;--muted:#9cb6a2;
+    --line:#2f4d38;--go:#389852;--go2:#4bb567
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#dff0df 0%,var(--bg) 52%);color:var(--ink);font:16px/1.55 'Baloo 2',system-ui,sans-serif;font-weight:500}
+main{max-width:920px;margin:auto;padding:14px 16px 44px}
+header{
+  background:linear-gradient(135deg,#143d29 0%,#246b37 55%,#3a8f53 100%);
+  color:#fff;text-align:center;padding:18px 16px;border-radius:0 0 28px 28px;
+  border-bottom:6px solid #7c4d25;box-shadow:0 10px 24px rgba(20,61,41,.14)
+}
+header h1{margin:0;font-size:1.65rem;font-weight:800}
+header .sub{opacity:.92;font-size:.95rem}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px}
+button,input,select,textarea{
+  font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);
+  border-radius:14px;padding:8px 13px;transition:transform .12s ease,border-color .12s ease
+}
+button{cursor:pointer;font-weight:700;box-shadow:0 3px 0 var(--line)}
+button:hover{border-color:var(--go2)}
+button:active{transform:translateY(2px)}
+button.go,nav .on{background:linear-gradient(180deg,var(--go2),var(--go));color:#fff;border-color:var(--go);box-shadow:0 3px 0 #143d29}
+button.gold{background:linear-gradient(180deg,#fde047,#eab308);color:#3b2600;border-color:#ca8a04;box-shadow:0 3px 0 #a16207}
+button.danger{background:#fff1f2;color:var(--rose);border-color:#fecdd3;box-shadow:0 3px 0 #fda4af}
+input,textarea{width:100%;margin:4px 0}
+.c{
+  background:var(--card);border:2px solid var(--line);border-radius:24px;
+  padding:16px 18px;margin:12px 0;box-shadow:0 8px 22px rgba(28,49,34,.05)
+}
+section{display:none}section.on{display:block;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2{font-size:1.15rem;margin:0 0 10px;font-weight:800}
+h3{font-size:1rem;margin:0 0 4px;font-weight:800;color:var(--go)}
+p{margin:4px 0;white-space:pre-wrap}
+.muted{color:var(--muted);font-size:.92rem}
+.row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:9px 0;flex-wrap:wrap;align-items:center}
+.row:first-child{border-top:none}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(36,107,55,.11);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.88rem;font-weight:700}
+.pill.score{background:#fef9c3;border-color:#facc15;color:#713f12}
+.inline-score{display:inline-block;min-width:64px;text-align:center;padding:3px 9px;border-radius:999px;background:#ecfdf5;border:1.5px solid #86efac;color:#166534;font-weight:800;font-size:.85rem}
+.inline-score.mid{background:#fef9c3;border-color:#facc15;color:#854d0e}
+.inline-score.low{background:#fff1f2;border-color:#fda4af;color:#be123c}
+
+#ava{display:none}
+#avas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+#avas button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:22px;background:#f8fcf8}
+#avas button.go{transform:scale(1.03);background:#e6f5e8;border-color:var(--go)}
+#big{display:flex;justify-content:center;align-items:center;padding:14px;background:radial-gradient(#fef08a 0%,#fffdf8 72%);border-radius:24px;border:2px dashed #eab308}
+.chibi-svg{display:block;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hi-wrap{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);padding:4px 14px;border-radius:999px}
+#name{text-align:center;font-size:1.15rem}#saveMe{width:100%;font-size:1.2rem;margin-top:6px}
+
+.vocab-split{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:740px){.vocab-split.has-score{grid-template-columns:1.35fr .95fr;align-items:start}}
+.pron-side{border:2px solid #f59e0b;background:linear-gradient(180deg,#fffbeb,#fffdf8);border-radius:22px;padding:16px;position:sticky;top:12px}
+.score-ring{font-size:2.2rem;font-weight:800;color:#15803d;line-height:1.1}
+.score-bar{height:11px;border-radius:999px;background:#dcfce7;overflow:hidden;margin:8px 0}
+.score-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#16a34a);transition:width .25s}
+
+.bell-stage{background:linear-gradient(180deg,#1e3a2f 0%,#12261e 100%);border:2px solid #86efac;border-radius:22px;padding:18px;color:#fef9c3}
+.bells-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:10px}
+.bell-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:20px;background:#fffbeb;color:#422006;border:2.5px solid #f59e0b;box-shadow:0 5px 0 #b45309}
+.bell-card.done{opacity:.65;background:#dcfce7;border-color:#16a34a;box-shadow:0 4px 0 #15803d}
+.bell-card.active{outline:3px solid #fef08a;transform:translateY(-2px)}
+.bell-ico{font-size:2rem;line-height:1}
+.quiz-box{margin-top:14px;background:#fffdf8;color:var(--ink);border:2px solid var(--gold);border-radius:18px;padding:14px}
+.opt-btn{display:block;width:100%;text-align:left;margin:6px 0}
+
+#garden{font-size:2.2rem;min-height:110px;background:linear-gradient(transparent 55%,#86efac55 55%);border-radius:18px;padding:10px;border:1.5px dashed var(--line)}
+.q-item{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;background:#fbfdfb}
+.q-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.step-box{background:#f7fbf7;border-left:4px solid var(--go2);border-radius:12px;padding:10px 12px;margin:8px 0}
+.pron-card{background:#fff1f2;border:1.5px solid #fecdd3;border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+</style></head><body><main>
+<header>
+  <h1>IELTS Forest Treasure</h1>
+  <div class="sub">Vocab • Rung Chuông Vàng • Khu Vườn • Speaking</div>
+</header>
+<div id="hi" style="text-align:center;margin:10px 0"></div>
+<nav></nav>
+<div id="party" class="c" role="status" hidden></div>
+
+<section data-n="Nhân vật">
+  <div class="c">
+    <h2>Chọn bạn đồng hành chibi</h2>
+    <div id="big"></div><div id="avas"></div>
+    <input id="name" placeholder="Tên của cậu" maxlength="20">
+    <select id="ava" aria-label="Nhân vật">
+      <option value="chibi_girl">Bé Nơ Hồng</option><option value="chibi_boy">Cậu Mũ Xanh</option>
+      <option value="chibi_scholar">Cô Kính</option><option value="chibi_farmer">Làm Vườn</option>
+      <option value="chibi_fairy">Tiên Rừng</option><option value="chibi_bunny">Thỏ Chibi</option>
+    </select>
+    <button class="go" id="saveMe">Vào vườn</button>
+  </div>
+</section>
+
+<section data-n="Từ vựng">
+  <div class="c">
+    <h2 id="plant"></h2>
+    <button class="go" id="check">Điểm danh, tưới cây (+5 xu)</button>
+    <p id="due" class="muted"></p>
+  </div>
+  <div class="vocab-split" id="vocab-split">
+    <div class="c">
+      <h2>Mục theo ngày</h2>
+      <input type="date" id="day" aria-label="Ngày">
+      <div id="days" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+        <input id="en" placeholder="Từ tiếng Anh"><input id="pos" placeholder="Loại từ"><input id="ipa" placeholder="Phiên âm"><input id="vi" placeholder="Nghĩa tiếng Việt">
+      </div>
+      <button class="go" id="add" style="margin-top:6px">Lưu từ</button>
+      <div id="list" style="margin-top:8px"></div>
+    </div>
+    <aside class="pron-side" id="pron-side" hidden>
+      <div class="row" style="border:none;padding:0">
+        <strong>🎯 Chi tiết phát âm</strong>
+        <button id="close-pron" style="padding:4px 10px;font-size:.82rem">Đóng</button>
+      </div>
+      <div class="muted" id="pr-word"></div>
+      <div class="score-ring" id="pr-score">--/100</div>
+      <div class="score-bar"><div class="score-fill" id="pr-fill" style="width:0%"></div></div>
+      <p id="pr" role="status">Bấm 🎤 Luyện âm ở từ bất kỳ.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button id="pr-listen">🔊 Nghe mẫu</button>
+        <button class="go" id="pr-retry">🎤 Thử lại</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section data-n="Rung chuông vàng">
+  <div class="c">
+    <div class="row" style="border:none;padding:0">
+      <h2 style="margin:0">🔔 Rung Chuông Vàng</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <select id="mode" aria-label="Kiểu luyện">
+          <option value="abc">Khoanh ABCD</option>
+          <option value="type">Viết từ tiếng Anh</option>
+        </select>
+        <select id="scope" aria-label="Phạm vi">
+          <option value="due">Đến hạn ôn</option>
+          <option value="day
